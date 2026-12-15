@@ -1,0 +1,33 @@
+# puzzle prompt: https://everybody.codes/event/2024/quests/1
+
+import time
+
+from ..base.everybodycodes import *
+
+class Solution(InputAsLinesSolution):
+    _year = 2026
+    _day = 1
+
+    _is_debugging = False
+
+    def quest(self, input):
+        self.debug(input)
+
+        res = self.GetThreeCommons(input)
+
+        return res
+
+    def quest_(self):
+        start_time = time.time()
+
+        res = self.pt1(self.input)
+
+        end_time = time.time()
+
+        self.solve("1", res, (end_time - start_time))
+
+
+if __name__ == "__main__":
+    solution = Solution()
+
+    solution.quest_()

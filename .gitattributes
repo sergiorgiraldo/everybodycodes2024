@@ -1,0 +1,4 @@
+input.txt filter=git-crypt diff=git-crypt
+input.test.txt filter=git-crypt diff=git-crypt
+src/everybody-codes-2024/puzzles/** filter=git-crypt diff=git-crypt
+quest*.txt filter=git-crypt diff=git-crypt

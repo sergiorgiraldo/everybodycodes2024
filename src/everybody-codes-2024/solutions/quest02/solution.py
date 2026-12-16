@@ -12,37 +12,37 @@ class Solution(InputAsLinesSolution):
 
     def Parse(self, input, part):
         if part == 1:
-            words = input[0].split(":")[1].split(",")
+            runes = input[0].split(":")[1].split(",")
             helmet = input[2]
 
-            return words, helmet
+            return runes, helmet
 
-        if part == 2:
-            words = input[0].split(":")[1].split(",")
-            shields = input[2:]
+        if part == 2 or part == 3:
+            runes = input[0].split(":")[1].split(",")
+            grid = input[2:]
 
-            return words, shields
+            return runes, grid
 
     #always use regex when you can
     def GetRunicWords(self, input):
-        words, helmet = self.Parse(input, 1)
+        runes, helmet = self.Parse(input, 1)
         res = 0
         
-        for word in words:
-            matches = re.findall(re.escape(word), helmet)
+        for rune in runes:
+            matches = re.findall(rune, helmet)
             res += len(matches)
 
         return res
     
     def GetRunicSymbols(self, input):
-        words, shields = self.Parse(input, 2)
+        runes, shields = self.Parse(input, 2)
         res = 0
 
         for shield in shields:
             positions = set()
 
-            for word in words:
-                for pattern in (word, word[::-1]):
+            for rune in runes:
+                for pattern in (rune, rune[::-1]):
                     start = 0
 
                     while (idx := shield.find(pattern, start)) != -1:
@@ -52,6 +52,57 @@ class Solution(InputAsLinesSolution):
             res += len(positions)
 
         return res
+
+    def GetRunicScales(self, input):
+        runes, scales = self.Parse(input, 3)
+
+        width = len(scales[0])
+        height = len(scales)
+
+        found_indices = set()
+        
+        for rune in runes:
+            rune_len = len(rune)
+
+            # iterate over each row
+            for row, line in enumerate(scales):                
+                if rune_len > width:
+                    continue
+
+                for i in range(0, width):
+                    section = ""
+
+                    if i + rune_len < width:
+                        section = line[i:i + rune_len]
+                    else:
+                        section = line[i:] + line[:i + rune_len - width]
+
+                    if section == rune or section == rune[::-1]:
+                        for j in range(i, i + rune_len):
+                            if j >= width:
+                                found_indices.add((row, j - width))
+                            else:
+                                found_indices.add((row, j))
+
+            # iterate over each column
+            for col in range(width):
+                if rune_len > height:
+                    continue
+
+                for i in range(0, height - rune_len + 1):
+                    section = ""
+
+                    for w in range(0, rune_len):
+                        section += scales[i + w][col]
+
+                    if section == rune or section == rune[::-1]:
+                        for j in range(i, i + rune_len):
+                            if j >= height:
+                                found_indices.add((j - height, col))
+                            else:
+                                found_indices.add((j, col))
+
+        return len(found_indices)
 
     def pt1(self, input):
         self.debug(input)
@@ -66,9 +117,7 @@ class Solution(InputAsLinesSolution):
     def pt3(self, input):
         self.debug(input)
 
-        res = 0
-
-        return res
+        return self.GetRunicScales(input)
 
     def part_1(self):
         start_time = time.time()
@@ -95,7 +144,7 @@ class Solution(InputAsLinesSolution):
 
         end_time = time.time()
 
-        # self.solve("3", res, (end_time - start_time))
+        self.solve("3", res, (end_time - start_time))
 
 
 if __name__ == "__main__":
@@ -105,5 +154,5 @@ if __name__ == "__main__":
     solution = Solution(2)
     solution.part_2()
 
-    # solution = Solution(3)
-    # solution.part_3()
+    solution = Solution(3)
+    solution.part_3()

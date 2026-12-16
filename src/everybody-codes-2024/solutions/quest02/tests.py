@@ -40,8 +40,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(solution.pt2(input), 42, "Oops")
 
     def test_part3(self):
-        input = ""
-        self.assertEqual(solution.pt3(input), 0, "Oops")
+        input = [
+            "WORDS:THE,OWE,MES,ROD,RODEO",
+            "",
+            "HELWORLT",
+            "ENIGWDXL",
+            "TRODEOAL"            
+        ]
+        self.assertEqual(solution.pt3(input), 10, "Oops")
 
     def test_sanity_check(self):
         self.assertEqual(1 + 1, 2, "Oops")

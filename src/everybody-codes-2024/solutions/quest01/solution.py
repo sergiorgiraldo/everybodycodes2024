@@ -87,7 +87,7 @@ class Solution(InputAsStringSolution):
 
         end_time = time.time()
 
-        self.solve("1", res, (end_time - start_time), False)
+        self.solve("1", res, (end_time - start_time))
 
     def part_2(self):
         start_time = time.time()
@@ -96,7 +96,7 @@ class Solution(InputAsStringSolution):
 
         end_time = time.time()
 
-        self.solve("2", res, (end_time - start_time), False)
+        self.solve("2", res, (end_time - start_time))
 
     def part_3(self):
         start_time = time.time()
@@ -105,7 +105,7 @@ class Solution(InputAsStringSolution):
 
         end_time = time.time()
 
-        self.solve("3", res, (end_time - start_time), False)
+        self.solve("3", res, (end_time - start_time))
 
 
 if __name__ == "__main__":

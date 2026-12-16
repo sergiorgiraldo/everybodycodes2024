@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+from os import path;
+from datetime import date
+from ecd import get_inputs
+import subprocess
+import webbrowser
+
+PARSER = argparse.ArgumentParser(
+    prog="./start", description="Scaffold a new EverybodyCodes solution"
+)
+PARSER.add_argument(
+    "quest",
+    type=int,
+    help=(
+        "Which puzzle quest to start, between [1,25]."
+        " Defaults to the next quest without a folder (matching `quest_N`) in that year."
+    ),
+    nargs="?",
+)
+PARSER.add_argument(
+    "part",
+    type=int,
+    help=(
+        "Which puzzle part [1-3]."
+    ),
+    nargs="?",
+)
+
+if __name__ == "__main__":
+    ARGS = PARSER.parse_args()
+
+    quest = ARGS.quest if ARGS.quest is not None else date.toquest().quest
+    part = ARGS.part if ARGS.part is not None else 1
+
+    if not 1 <= quest <= 25:
+        PARSER.error(f"quest {quest} is not in range [1,20]")
+
+    print(f"doing quest {quest} part {part}")
+
+    quest_path = Path("src/everybody-codes-2024/solutions", f"quest{quest:02}")
+
+    quest_path.mkdir(parents=True, exist_ok=True)
+
+    # bgn get input ##############
+
+    ## puzzle
+
+    contents_puzzle = get_inputs(quest=quest, event=2024)
+
+    input_name = f"input{part}.txt"
+
+    quest_fullpath = Path(quest_path, input_name)
+
+    if path.exists(quest_fullpath): 
+        open(quest_fullpath, 'w').close()
+
+    with open(quest_fullpath, "a") as f:
+        for line in contents_puzzle[part]:
+            f.write(line)
+
+    # end get input ##############
+
+    solution_path = Path(quest_path, "solution.py")
+    tests_path = Path(quest_path, "tests.py")
+
+    if solution_path.exists():
+        print("skipping solution creation, file already exists")
+    else:
+        template = Path("src/advent-of-code-2024/misc/example_solution.py.tmpl").read_text()
+        replaced_template = template.replace("<YEAR>", "2024").replace("<QUEST>", str(quest))
+        solution_path.write_text(replaced_template)
+        print("Created a new Solution file at", solution_path)
+
+        template = Path("src/advent-of-code-2024/misc/tests.py.tmpl").read_text()
+        replaced_template = template.replace("<QUEST>", str(quest).zfill(2))
+        tests_path.write_text(replaced_template)
+        print("Created a new Test file at", tests_path)
+
+        print("Open ECD quest in the browser")
+        url = "https://everybody.codes/2024/quests/" + str(quest)
+        webbrowser.open(url)

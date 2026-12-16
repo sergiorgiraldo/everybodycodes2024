@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from pprint import pprint
 from typing import final
-
+from ecd import submit
 class ECException(Exception):
     pass
 
@@ -113,7 +113,7 @@ class BaseSolution(ABC):
             Path(str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)),
             filename
         )
-        print(input_file)
+
         if not input_file.exists():
             raise ECException(
                 f'Failed to find an input file at path "./{input_file.relative_to(Path.cwd())}". You can run `./start --year {self.year} {self.quest}` to create it.'
@@ -143,7 +143,7 @@ class BaseSolution(ABC):
 
     @final
     def submit_puzzle(self, part, res):
-        raise ECException('to be implemented') 
+        submit(quest=self._quest, event=2024, part=part, answer=res)
 
     @final
     def debug(self, *objects, trailing_newline=False):
@@ -165,7 +165,7 @@ class BaseSolution(ABC):
             self.save(part, str(res), tm)
 
             if submit_to_ec:
-                self.submit_puzzle(part="a" if part == "1" else "b", res=res)
+                self.submit_puzzle(part, res)
 
 # Concrete Solutions
 class InputAsStringSolution(BaseSolution):

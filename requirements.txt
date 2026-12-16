@@ -38,3 +38,4 @@ websocket-client==1.9.0
 wsproto==1.2.0
 z3==0.2.0
 z3-solver==5.5.0.0
+everybody-codes-data==0.6

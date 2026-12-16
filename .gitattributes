@@ -1,6 +1,8 @@
 input1.txt filter=git-crypt diff=git-crypt
 input2.txt filter=git-crypt diff=git-crypt
+input3.txt filter=git-crypt diff=git-crypt
 input1.test.txt filter=git-crypt diff=git-crypt
 input2.test.txt filter=git-crypt diff=git-crypt
+input3.test.txt filter=git-crypt diff=git-crypt
 src/everybody-codes-2024/puzzles/** filter=git-crypt diff=git-crypt
 quest*.txt filter=git-crypt diff=git-crypt

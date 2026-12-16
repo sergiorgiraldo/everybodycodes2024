@@ -1,33 +1,72 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/1
 
 import time
+from collections import Counter
+import re
 
 from ..base.everybodycodes import *
 
-class Solution(InputAsLinesSolution):
+class Solution(InputAsStringSolution):
     _year = 2026
-    _day = 1
+    _quest = 1
 
     _is_debugging = False
 
-    def quest(self, input):
+    def pt1(self, input):
         self.debug(input)
 
-        res = self.GetThreeCommons(input)
+        res = 0
 
         return res
 
-    def quest_(self):
+    def pt2(self, input):
+        self.debug(input)
+
+        res = 0
+
+        return res
+
+    def pt3(self, input):
+        self.debug(input)
+
+        res = 0
+
+        return res
+
+    def part_1(self):
         start_time = time.time()
 
         res = self.pt1(self.input)
 
         end_time = time.time()
 
-        self.solve("1", res, (end_time - start_time))
+        self.solve("1", res, (end_time - start_time), False)
+
+    def part_2(self):
+        start_time = time.time()
+
+        res = self.pt2(self.input)
+
+        end_time = time.time()
+
+        self.solve("2", res, (end_time - start_time), False)
+
+    def part_3(self):
+        start_time = time.time()
+
+        res = self.pt3(self.input)
+
+        end_time = time.time()
+
+        self.solve("3", res, (end_time - start_time), False)
 
 
 if __name__ == "__main__":
-    solution = Solution()
+    solution = Solution(1)
+    solution.part_1()
 
-    solution.quest_()
+    solution = Solution(2)
+    solution.part_2()
+
+    solution = Solution(3)
+    solution.part_3()

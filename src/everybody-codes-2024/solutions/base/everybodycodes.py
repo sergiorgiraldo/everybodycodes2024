@@ -10,11 +10,13 @@ class ECException(Exception):
 # Abstract Solution
 class BaseSolution(ABC):
     _year: int
-    _day: int
+    _quest: int
+    _part: int
     _is_debugging: bool = False
 
     def __init__(
         cls,
+        part,
         lines=False,
         csv=False,
         two_dimensional=False,
@@ -23,6 +25,7 @@ class BaseSolution(ABC):
         separator=",",
         to_int=False,
     ):
+        cls._part = part
 
         if lines:
             data = cls.read_input()
@@ -81,9 +84,19 @@ class BaseSolution(ABC):
 
     @property
     def quest(self):
-        if not hasattr(self, "_day"):
+        if not hasattr(self, "_quest"):
             raise NotImplementedError("explicitly define Solution._quest")
-        return self._day
+        return self._quest
+
+    @property
+    def part(self):
+        if not hasattr(self, "_part"):
+            raise NotImplementedError("explicitly define Solution._part")
+        
+        if self._part not in (1, 2, 3):
+            raise ValueError("Part must be 1, 2 or 3")
+
+        return self._part
 
     @abstractmethod
     def dummy(self):  # prevent usage of BaseSolution
@@ -94,11 +107,13 @@ class BaseSolution(ABC):
         """
         handles locating, reading, and parsing input files
         """
+        filename = f"input{self._part}.txt"
 
         input_file = Path(
-            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._day).zfill(2)),
-            "input.txt",
+            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)),
+            filename
         )
+        print(input_file)
         if not input_file.exists():
             raise ECException(
                 f'Failed to find an input file at path "./{input_file.relative_to(Path.cwd())}". You can run `./start --year {self.year} {self.quest}` to create it.'
@@ -115,7 +130,7 @@ class BaseSolution(ABC):
     @final
     def save(self, part, res, tm):
         answer_path = Path(
-            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._day).zfill(2)),
+            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)),
             f"ans_{part}.txt",
         )
 
@@ -154,8 +169,9 @@ class BaseSolution(ABC):
 
 # Concrete Solutions
 class InputAsStringSolution(BaseSolution):
-    def __init__(self, to_int=False):
+    def __init__(self, part, to_int=False):
         super().__init__(
+            part = part,
             lines=False,
             csv=False,
             two_dimensional=False,
@@ -170,8 +186,9 @@ class InputAsStringSolution(BaseSolution):
 
 
 class InputAsLinesSolution(BaseSolution):
-    def __init__(self, to_int=False, block=False):
+    def __init__(self, part, to_int=False, block=False):
         super().__init__(
+            part = part,
             lines=True,
             csv=False,
             two_dimensional=False,
@@ -186,8 +203,9 @@ class InputAsLinesSolution(BaseSolution):
 
 
 class InputAsCSVSolution(BaseSolution):
-    def __init__(self, separator=",", to_int=False):
+    def __init__(self, part, separator=",", to_int=False):
         super().__init__(
+            part = part,
             lines=False,
             csv=True,
             two_dimensional=False,
@@ -202,8 +220,9 @@ class InputAsCSVSolution(BaseSolution):
 
 
 class InputAsIntCSVLineSolution(BaseSolution):
-    def __init__(self, separator=","):
+    def __init__(self, part, separator=","):
         super().__init__(
+            part = part,
             lines=False,
             csv=False,
             two_dimensional=False,
@@ -218,8 +237,9 @@ class InputAsIntCSVLineSolution(BaseSolution):
 
 
 class InputAs2DSolution(BaseSolution):
-    def __init__(self):
+    def __init__(self, part):
         super().__init__(
+            part = part,
             lines=False,
             csv=False,
             two_dimensional=True,
@@ -234,8 +254,9 @@ class InputAs2DSolution(BaseSolution):
 
 
 class InputAsBlockSolution(BaseSolution):
-    def __init__(self):
+    def __init__(self, part):
         super().__init__(
+            part = part,
             lines=False,
             csv=False,
             two_dimensional=False,

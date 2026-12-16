@@ -58,7 +58,7 @@ if __name__ == "__main__":
         open(quest_fullpath, 'w').close()
 
     with open(quest_fullpath, "a") as f:
-        for line in contents_puzzle[part]:
+        for line in contents_puzzle[str(part)]:
             f.write(line)
 
     # end get input ##############
@@ -69,12 +69,12 @@ if __name__ == "__main__":
     if solution_path.exists():
         print("skipping solution creation, file already exists")
     else:
-        template = Path("src/advent-of-code-2024/misc/example_solution.py.tmpl").read_text()
+        template = Path("src/everybody-codes-2024/misc/example_solution.py.tmpl").read_text()
         replaced_template = template.replace("<YEAR>", "2024").replace("<QUEST>", str(quest))
         solution_path.write_text(replaced_template)
         print("Created a new Solution file at", solution_path)
 
-        template = Path("src/advent-of-code-2024/misc/tests.py.tmpl").read_text()
+        template = Path("src/everybody-codes-2024/misc/tests.py.tmpl").read_text()
         replaced_template = template.replace("<QUEST>", str(quest).zfill(2))
         tests_path.write_text(replaced_template)
         print("Created a new Test file at", tests_path)

@@ -80,5 +80,5 @@ if __name__ == "__main__":
         print("Created a new Test file at", tests_path)
 
         print("Open ECD quest in the browser")
-        url = "https://everybody.codes/2024/quests/" + str(quest)
+        url = "https://everybody.codes/event/2024/quests/" + str(quest)
         webbrowser.open(url)

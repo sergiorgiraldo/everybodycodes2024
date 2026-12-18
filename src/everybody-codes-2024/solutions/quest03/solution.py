@@ -33,7 +33,6 @@ class Solution(InputAsLinesSolution):
             directions.append(-1-1j)
             directions.append(-1+1j)
 
-
         digging = True
         while digging:
             digging = False

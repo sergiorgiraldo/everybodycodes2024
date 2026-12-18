@@ -61,16 +61,16 @@ class Solution(InputAsLinesSolution):
     def Get2024thNumber(self, input):
         dance_floor = self.Parse(input)
 
-        shouted = dict()
+        shout_count = dict()
         current_row = 0
         round = 1
 
         while True:
             number = self.Clap(dance_floor, current_row)
 
-            shouted[number] = shouted.get(number, 0) + 1
+            shout_count[number] = shout_count.get(number, 0) + 1
 
-            if shouted[number] == 2024: #magic number from the puzzle
+            if shout_count[number] == 2024: #magic number from the puzzle
                 return round * number
 
             # move to the next row, overflow to 0

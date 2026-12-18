@@ -167,10 +167,10 @@ class Solution(InputAsLinesSolution):
     #
     #     return accum
 
-    # This qass a straightforward implementation, but it halted my mac :) For every one of the 9240 plans (11!/(5!3!3!)), I simulate 2024 complete loops.
+    # This was a straightforward implementation, but it halted my mac :) For every one of the 9240 plans (11!/(5!3!3!)), I simulate 2024 complete loops.
     # If my track contains 300 segments, that means approximately 5.6 billions iterations
     # To optimize, i know each plan contains 11 actions. After 11 complete laps, both the track and the action plan return to their starting positions.
-    # Therefore, we can calculate a block of 11 laps once, then apply its effects 184 times (2024 // 11)
+    # I can calculate a block of 11 laps once, then apply its effects 184 times (2024 // 11)
     def CalculateEssence(self, plan, track, loops):
         changes = {
             "+": 1,

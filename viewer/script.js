@@ -7,22 +7,22 @@ function getCurrentFileName() {
 
 // Navigate to the previous or next day
 function navigateTo(direction) {
-	const currentDay = parseInt(getCurrentFileName().replace("day", ""));
-	let newDay;
+	const currentQuest = parseInt(getCurrentFileName().replace("quest", ""));
+	let newQuest;
 
 	if (direction === "prev") {
-		newDay = currentDay - 1;
+		newQuest = currentQuest - 1;
 	} 
 	else {
-		newDay = currentDay + 1;
+		newQuest = currentQuest + 1;
 	}
 
-	if (newDay < 10) {
-		newDay = "0" + newDay;
+	if (newQuest < 10) {
+		newQuest = "0" + newQuest;
 	}
 
-	if (newDay >= 1 && newDay <= 12) {
-		window.location.href = `day${newDay}.html`;
+	if (newQuest >= 1 && newQuest <= 20) {
+		window.location.href = `quest${newQuest}.html`;
 	} 
 	else {
 		alert(

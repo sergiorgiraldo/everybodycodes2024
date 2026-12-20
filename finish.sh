@@ -2,7 +2,7 @@
 
 cd src/everybody-codes-2024/
 
-for day in $(seq -w 01 10); do
+for day in $(seq -w 01 20); do
     echo ""
     echo $day
     

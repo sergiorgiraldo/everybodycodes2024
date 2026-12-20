@@ -1,0 +1,210 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 09</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/9</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 9</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def FillWithBeetles(self, input):</span>
+<span>        stamps = [10, 5, 3, 1]  # magic numbers from puzzle</span>
+<span>        total = 0</span>
+<span></span>
+<span>        for sparkball in input:</span>
+<span>            brightness = 0</span>
+<span>            beetles = 0</span>
+<span></span>
+<span>            while brightness != sparkball:</span>
+<span>                for stamp in stamps:</span>
+<span>                    if brightness + stamp <= sparkball:</span>
+<span>                        brightness += stamp</span>
+<span>                        beetles += 1</span>
+<span>                        break</span>
+<span></span>
+<span>            total += beetles</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    # greedy algorithm works with part 1 but not for part 2</span>
+<span>    # with the stamps for part 2, a sparkball with greedy would give 3 * 10 + 1 (4)</span>
+<span>    # but i could use 25 + 16 (2)</span>
+<span>    def FillWithBeetles_Optimal(self, input):</span>
+<span>        stamps = [30, 25, 24, 20, 16, 15, 10, 5, 3, 1]  # magic numbers from puzzle</span>
+<span>        total = 0</span>
+<span>        memoize = dict()</span>
+<span></span>
+<span>        for sparkball in input:</span>
+<span>            total += self.FindMinimal(stamps, sparkball, memoize)</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def FindMinimal(self, stamps, total, memoize):</span>
+<span>        if total == 0:</span>
+<span>            return 0</span>
+<span>        elif total < 0:</span>
+<span>            return 999_999  # big enough</span>
+<span>        elif total in memoize:</span>
+<span>            return memoize[total]</span>
+<span></span>
+<span>        min_beetle_count = 999_999  # big enough</span>
+<span></span>
+<span>        for stamp in stamps:</span>
+<span>            min_beetle_count = min(</span>
+<span>                min_beetle_count, 1 + self.FindMinimal(stamps, total - stamp, memoize)</span>
+<span>            )</span>
+<span></span>
+<span>        memoize[total] = min_beetle_count</span>
+<span></span>
+<span>        return min_beetle_count</span>
+<span></span>
+<span>    def FillWithBeetles_Splitting(self, input):</span>
+<span>        stamps = [</span>
+<span>            1,</span>
+<span>            3,</span>
+<span>            5,</span>
+<span>            10,</span>
+<span>            15,</span>
+<span>            16,</span>
+<span>            20,</span>
+<span>            24,</span>
+<span>            25,</span>
+<span>            30,</span>
+<span>            37,</span>
+<span>            38,</span>
+<span>            49,</span>
+<span>            50,</span>
+<span>            74,</span>
+<span>            75,</span>
+<span>            100,</span>
+<span>            101,</span>
+<span>        ]  # magic numbers from puzzle</span>
+<span></span>
+<span>        total = 0</span>
+<span>        biggest_sparkball = max(input)</span>
+<span></span>
+<span>        memoize = [999_999] * (biggest_sparkball + 1)</span>
+<span>        memoize[0] = 0</span>
+<span></span>
+<span>        # calculates the minimum number of beetles needed for every possible sparkball value</span>
+<span>        for sparkball in range(1, biggest_sparkball + 1):</span>
+<span>            for stamp in stamps:</span>
+<span>                if sparkball >= stamp:</span>
+<span>                    memoize[sparkball] = min(</span>
+<span>                        memoize[sparkball], memoize[sparkball - stamp] + 1</span>
+<span>                    )</span>
+<span></span>
+<span>        for sparkball in input:</span>
+<span>            min_sparkball = 999_999</span>
+<span></span>
+<span>            lower = sparkball // 2</span>
+<span>            higher = sparkball // 2</span>
+<span></span>
+<span>            if sparkball % 2 == 1:</span>
+<span>                higher += 1</span>
+<span></span>
+<span>            for splitted_sparkball in range(0, stamps[-1] // 2):</span>
+<span>                min_sparkball = min(</span>
+<span>                    min_sparkball,</span>
+<span>                    memoize[lower + splitted_sparkball]</span>
+<span>                    + memoize[higher - splitted_sparkball],</span>
+<span>                )</span>
+<span></span>
+<span>            total += min_sparkball</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FillWithBeetles(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FillWithBeetles_Optimal(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FillWithBeetles_Splitting(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1, to_int=True)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2, to_int=True)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3, to_int=True)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

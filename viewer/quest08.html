@@ -1,0 +1,173 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 08</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/8</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 8</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def BuildStonePyramid(self, input):</span>
+<span>        total_blocks = 0</span>
+<span></span>
+<span>        # with every layer, (layer + 1) * 2 blocks are used</span>
+<span>        for width in range(1, input, 2):  # width increases by 2 on each layer</span>
+<span>            if total_blocks + width > input:</span>
+<span>                return width * (total_blocks + width - input)</span>
+<span></span>
+<span>            total_blocks += width</span>
+<span></span>
+<span>    def BuildMarblePyramid(self, input, test):</span>
+<span>        priests = input</span>
+<span></span>
+<span>        # magic numbers from the puzzle</span>
+<span>        if test:</span>
+<span>            acolytes = 5</span>
+<span>            blocks = 50</span>
+<span>        else:</span>
+<span>            acolytes = 1_111</span>
+<span>            blocks = 20_240_000</span>
+<span></span>
+<span>        total_blocks = 1</span>
+<span>        current_thickness = 1</span>
+<span>        width = 1</span>
+<span></span>
+<span>        # while we haven't reached the number of blocks available</span>
+<span>        while total_blocks < blocks:</span>
+<span>            width += 2</span>
+<span>            current_thickness = (current_thickness * priests) % acolytes</span>
+<span>            total_blocks += current_thickness * width</span>
+<span></span>
+<span>        return width * (total_blocks - blocks)</span>
+<span></span>
+<span>    def BuildPlatinumPyramid(self, input, test):</span>
+<span>        priests = input</span>
+<span></span>
+<span>        # magic numbers from the puzzle</span>
+<span>        if test:</span>
+<span>            acolytes = 5</span>
+<span>            blocks = 160</span>
+<span>        else:</span>
+<span>            acolytes = 10</span>
+<span>            blocks = 202_400_000</span>
+<span></span>
+<span>        heights = [1]</span>
+<span>        thickness = 1</span>
+<span>        total_blocks = 1</span>
+<span>        width = 1</span>
+<span></span>
+<span>        # while we haven't reached the number of blocks available</span>
+<span>        while total_blocks < blocks:</span>
+<span>            thickness = ((thickness * priests) % acolytes) + acolytes</span>
+<span></span>
+<span>            width += 2</span>
+<span></span>
+<span>            heights = [0] + heights + [0]</span>
+<span>            for i in range(len(heights)):</span>
+<span>                heights[i] += thickness</span>
+<span></span>
+<span>            num_blocks = sum(heights)</span>
+<span></span>
+<span>            estimate_to_remove = priests * width</span>
+<span>            for i in range(1, len(heights) - 1):</span>
+<span>                removed_blocks = (estimate_to_remove * heights[i]) % acolytes</span>
+<span>                num_blocks -= removed_blocks</span>
+<span></span>
+<span>            total_blocks = num_blocks</span>
+<span></span>
+<span>        return total_blocks - blocks</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.BuildStonePyramid(input)</span>
+<span></span>
+<span>    def pt2(self, input, test=False):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.BuildMarblePyramid(input, test)</span>
+<span></span>
+<span>    def pt3(self, input, test=False):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.BuildPlatinumPyramid(input, test)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1, to_int=True)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2, to_int=True)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3, to_int=True)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

@@ -1,0 +1,204 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 05</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/5</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 5</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        dance_floor = [[int(val) for val in line.split()] for line in input]</span>
+<span></span>
+<span>        dance_floor = [</span>
+<span>            [dance_floor[j][i] for j in range(len(dance_floor))]</span>
+<span>            for i in range(len(dance_floor[0]))</span>
+<span>        ]</span>
+<span></span>
+<span>        return dance_floor</span>
+<span></span>
+<span>    def Clap(self, dance_floor, current_row):</span>
+<span>        # the person I want to insert gets removed from the row</span>
+<span>        person = dance_floor[current_row].pop(0)</span>
+<span></span>
+<span>        # move to the next row, overflow to 0</span>
+<span>        current_row = (current_row + 1) % len(dance_floor)</span>
+<span></span>
+<span>        # the length of the row I will insert the person into</span>
+<span>        row_len = len(dance_floor[current_row])</span>
+<span></span>
+<span>        # how many steps are left over after traversing the row a single time</span>
+<span>        left_over = person % row_len</span>
+<span></span>
+<span>        # how many times I traversed the row</span>
+<span>        current_mod = person // row_len</span>
+<span></span>
+<span>        # if the steps are 0, the last traversal of the row is the one I want</span>
+<span>        if left_over == 0:</span>
+<span>            left_over = row_len</span>
+<span>            current_mod -= 1</span>
+<span></span>
+<span>        if (</span>
+<span>            current_mod % 2 == 0</span>
+<span>        ):  # I traversed the row an even amount (from front to back)</span>
+<span>            dance_floor[current_row].insert(</span>
+<span>                left_over - 1, person</span>
+<span>            )  # insert person before</span>
+<span>        else:  # I traversed the row an odd amount (from back to front)</span>
+<span>            dance_floor[current_row].insert(</span>
+<span>                row_len - left_over + 1, person</span>
+<span>            )  # insert person after</span>
+<span></span>
+<span>        return int("".join([str(val[0]) for val in dance_floor]))</span>
+<span></span>
+<span>    def Shout(self, input):</span>
+<span>        dance_floor = self.Parse(input)</span>
+<span></span>
+<span>        current_row = 0</span>
+<span></span>
+<span>        for _ in range(1, 11):  # magic number from the puzzle</span>
+<span>            number = self.Clap(dance_floor, current_row)</span>
+<span></span>
+<span>            # move to the next row, overflow to 0</span>
+<span>            current_row = (current_row + 1) % len(dance_floor)</span>
+<span></span>
+<span>        return number</span>
+<span></span>
+<span>    def Get2024thNumber(self, input):</span>
+<span>        dance_floor = self.Parse(input)</span>
+<span></span>
+<span>        shout_count = dict()</span>
+<span>        current_row = 0</span>
+<span>        round = 1</span>
+<span></span>
+<span>        while True:</span>
+<span>            number = self.Clap(dance_floor, current_row)</span>
+<span></span>
+<span>            shout_count[number] = shout_count.get(number, 0) + 1</span>
+<span></span>
+<span>            if shout_count[number] == 2024:  # magic number from the puzzle</span>
+<span>                return round * number</span>
+<span></span>
+<span>            # move to the next row, overflow to 0</span>
+<span>            current_row = (current_row + 1) % len(dance_floor)</span>
+<span></span>
+<span>            round += 1</span>
+<span></span>
+<span>    # i assume there will be a loop at some point, my halt point</span>
+<span>    def DanceForever(self, input):</span>
+<span>        dance_floor = self.Parse(input)</span>
+<span></span>
+<span>        current_row = 0</span>
+<span>        highest = 0</span>
+<span>        seen = set()</span>
+<span></span>
+<span>        while True:</span>
+<span>            number = self.Clap(dance_floor, current_row)</span>
+<span></span>
+<span>            state = "".join("".join(str(val) for val in row) for row in dance_floor)</span>
+<span></span>
+<span>            if state in seen:</span>
+<span>                break</span>
+<span></span>
+<span>            seen.add(state)</span>
+<span>            highest = max(number, highest)</span>
+<span></span>
+<span>            # move to the next row, overflow to 0</span>
+<span>            current_row = (current_row + 1) % len(dance_floor)</span>
+<span></span>
+<span>        return highest</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Shout(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Get2024thNumber(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.DanceForever(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

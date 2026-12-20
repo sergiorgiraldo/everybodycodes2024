@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 10
@@ -13,16 +14,16 @@ class Solution(InputAsLinesSolution):
     def Parse(self, input):
         return [list(line) for line in input]
 
-    #8 X 8 grids
+    # 8 X 8 grids
     def ParseStack(self, input):
         grids = []
         for i in range(0, len(input), 9):
             for j in range(0, len(input[i]), 9):
-                grids.append([list(line[j:j + 8]) for line in input[i:i + 8]])
+                grids.append([list(line[j : j + 8]) for line in input[i : i + 8]])
 
         return grids
 
-    #.   01234567
+    # .   01234567
     #  0 **PCBS**
     #  1 **RLNW**
     #  2 BV....PT
@@ -49,16 +50,16 @@ class Solution(InputAsLinesSolution):
                     if symbol in symbols_col:
                         runic.append(symbol)
                         break
-        
+
         return "".join(runic)
 
-    #ord("A") is 65 power 1, ord("B") is 66 power 2, ...
+    # ord("A") is 65 power 1, ord("B") is 66 power 2, ...
     def GetRunicPower(self, runic):
         total = 0
-        
+
         for position, char in enumerate(runic):
             total += (position + 1) * (ord(char) - 64)
-        
+
         return total
 
     def GetTotalRunicPower(self, input):
@@ -85,15 +86,9 @@ class Solution(InputAsLinesSolution):
                 if wall[r][c] != ".":
                     continue
 
-                symbols_row = {
-                    wall[r][start_col + i]
-                    for i in [0, 1, 6, 7]
-                } - {"?"}
+                symbols_row = {wall[r][start_col + i] for i in [0, 1, 6, 7]} - {"?"}
 
-                symbols_col = {
-                    wall[start_row + i][c]
-                    for i in [0, 1, 6, 7]
-                } - {"?"}
+                symbols_col = {wall[start_row + i][c] for i in [0, 1, 6, 7]} - {"?"}
 
                 used = {
                     wall[start_row + i][start_col + j]
@@ -119,34 +114,24 @@ class Solution(InputAsLinesSolution):
             for i in range(2, 6):
 
                 if is_row:
-                    inner = [
-                        (start_row + i, start_col + k)
-                        for k in range(2, 6)
-                    ]
+                    inner = [(start_row + i, start_col + k) for k in range(2, 6)]
 
-                    outer = [
-                        (start_row + i, start_col + k)
-                        for k in [0, 1, 6, 7]
-                    ]
-                else: #is_column
-                    inner = [
-                        (start_row + k, start_col + i)
-                        for k in range(2, 6)
-                    ]
+                    outer = [(start_row + i, start_col + k) for k in [0, 1, 6, 7]]
+                else:  # is_column
+                    inner = [(start_row + k, start_col + i) for k in range(2, 6)]
 
-                    outer = [
-                        (start_row + k, start_col + i)
-                        for k in [0, 1, 6, 7]
-                    ]
+                    outer = [(start_row + k, start_col + i) for k in [0, 1, 6, 7]]
 
                 for target, other, missing in [
                     (inner, outer, "."),
-                    (outer, inner, "?")]:
+                    (outer, inner, "?"),
+                ]:
                     target_symbols = [wall[r][c] for r, c in target]
                     other_symbols = [wall[r][c] for r, c in other]
 
-                    if (target_symbols.count(missing) == 1
-                        and all(x not in ".?" for x in other_symbols)):
+                    if target_symbols.count(missing) == 1 and all(
+                        x not in ".?" for x in other_symbols
+                    ):
                         difference = set(other_symbols) - set(target_symbols)
 
                         if len(difference) == 1:
@@ -184,13 +169,11 @@ class Solution(InputAsLinesSolution):
 
         for row, col in positions:
             runic = "".join(
-                wall[row + i][col + j]
-                for i in range(2, 6)
-                for j in range(2, 6)
+                wall[row + i][col + j] for i in range(2, 6) for j in range(2, 6)
             )
 
             # Only complete words with 16 unique letters are valid
-            if (runic.isalpha() and len(set(runic)) == 16):
+            if runic.isalpha() and len(set(runic)) == 16:
                 total += self.GetRunicPower(runic)
 
         return total

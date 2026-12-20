@@ -1,0 +1,198 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 02</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/2</span>
+<span></span>
+<span>import re</span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 2</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, part):</span>
+<span>        if part == 1:</span>
+<span>            runes = input[0].split(":")[1].split(",")</span>
+<span>            helmet = input[2]</span>
+<span></span>
+<span>            return runes, helmet</span>
+<span></span>
+<span>        if part == 2 or part == 3:</span>
+<span>            runes = input[0].split(":")[1].split(",")</span>
+<span>            grid = input[2:]</span>
+<span></span>
+<span>            return runes, grid</span>
+<span></span>
+<span>    # always use regex when you can</span>
+<span>    def GetRunicWords(self, input):</span>
+<span>        runes, helmet = self.Parse(input, 1)</span>
+<span>        res = 0</span>
+<span></span>
+<span>        for rune in runes:</span>
+<span>            matches = re.findall(rune, helmet)</span>
+<span>            res += len(matches)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def GetRunicSymbols(self, input):</span>
+<span>        runes, shields = self.Parse(input, 2)</span>
+<span>        res = 0</span>
+<span></span>
+<span>        for shield in shields:</span>
+<span>            positions = set()</span>
+<span></span>
+<span>            for rune in runes:</span>
+<span>                for pattern in (rune, rune[::-1]):</span>
+<span>                    start = 0</span>
+<span></span>
+<span>                    while (idx := shield.find(pattern, start)) != -1:</span>
+<span>                        positions.update(range(idx, idx + len(pattern)))</span>
+<span>                        start = idx + 1</span>
+<span></span>
+<span>            res += len(positions)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def GetRunicScales(self, input):</span>
+<span>        runes, scales = self.Parse(input, 3)</span>
+<span></span>
+<span>        width = len(scales[0])</span>
+<span>        height = len(scales)</span>
+<span></span>
+<span>        found_indices = set()</span>
+<span></span>
+<span>        for rune in runes:</span>
+<span>            rune_len = len(rune)</span>
+<span></span>
+<span>            # iterate over each row</span>
+<span>            for row, line in enumerate(scales):</span>
+<span>                if rune_len > width:</span>
+<span>                    continue</span>
+<span></span>
+<span>                for i in range(0, width):</span>
+<span>                    section = ""</span>
+<span></span>
+<span>                    if i + rune_len < width:</span>
+<span>                        section = line[i : i + rune_len]</span>
+<span>                    else:</span>
+<span>                        section = line[i:] + line[: i + rune_len - width]</span>
+<span></span>
+<span>                    if section == rune or section == rune[::-1]:</span>
+<span>                        for j in range(i, i + rune_len):</span>
+<span>                            if j >= width:</span>
+<span>                                found_indices.add((row, j - width))</span>
+<span>                            else:</span>
+<span>                                found_indices.add((row, j))</span>
+<span></span>
+<span>            # iterate over each column</span>
+<span>            for col in range(width):</span>
+<span>                if rune_len > height:</span>
+<span>                    continue</span>
+<span></span>
+<span>                for i in range(0, height - rune_len + 1):</span>
+<span>                    section = ""</span>
+<span></span>
+<span>                    for w in range(0, rune_len):</span>
+<span>                        section += scales[i + w][col]</span>
+<span></span>
+<span>                    if section == rune or section == rune[::-1]:</span>
+<span>                        for j in range(i, i + rune_len):</span>
+<span>                            if j >= height:</span>
+<span>                                found_indices.add((j - height, col))</span>
+<span>                            else:</span>
+<span>                                found_indices.add((j, col))</span>
+<span></span>
+<span>        return len(found_indices)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetRunicWords(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetRunicSymbols(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetRunicScales(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

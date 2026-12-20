@@ -1,10 +1,12 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/6
 
 import time
-import networkx as nx
 from collections import Counter
 
+import networkx as nx
+
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -38,16 +40,14 @@ class Solution(InputAsLinesSolution):
         # i could use nx.shortest_path in parts 1 and 2 but in part 3, since I remove the bugs and ants and it causes some fruits to detach from RR
         # nx.single_source_shortest_path only returns paths reachable from RR
         paths = {
-                fruit: path
-                for fruit, path in nx.single_source_shortest_path(G, "RR").items()
-                if fruit.startswith("@")}
+            fruit: path
+            for fruit, path in nx.single_source_shortest_path(G, "RR").items()
+            if fruit.startswith("@")
+        }
 
         depths = Counter(len(path) - 1 for path in paths.values())
 
-        unique_paths = [
-            path for path in paths.values()
-            if depths[len(path) - 1] == 1
-        ]
+        unique_paths = [path for path in paths.values() if depths[len(path) - 1] == 1]
 
         if not unique_paths:
             return None

@@ -1,8 +1,10 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/2
 
-import time
 import re
+import time
+
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -23,17 +25,17 @@ class Solution(InputAsLinesSolution):
 
             return runes, grid
 
-    #always use regex when you can
+    # always use regex when you can
     def GetRunicWords(self, input):
         runes, helmet = self.Parse(input, 1)
         res = 0
-        
+
         for rune in runes:
             matches = re.findall(rune, helmet)
             res += len(matches)
 
         return res
-    
+
     def GetRunicSymbols(self, input):
         runes, shields = self.Parse(input, 2)
         res = 0
@@ -60,12 +62,12 @@ class Solution(InputAsLinesSolution):
         height = len(scales)
 
         found_indices = set()
-        
+
         for rune in runes:
             rune_len = len(rune)
 
             # iterate over each row
-            for row, line in enumerate(scales):                
+            for row, line in enumerate(scales):
                 if rune_len > width:
                     continue
 
@@ -73,9 +75,9 @@ class Solution(InputAsLinesSolution):
                     section = ""
 
                     if i + rune_len < width:
-                        section = line[i:i + rune_len]
+                        section = line[i : i + rune_len]
                     else:
-                        section = line[i:] + line[:i + rune_len - width]
+                        section = line[i:] + line[: i + rune_len - width]
 
                     if section == rune or section == rune[::-1]:
                         for j in range(i, i + rune_len):

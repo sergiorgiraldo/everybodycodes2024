@@ -2,7 +2,10 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from pprint import pprint
 from typing import final
+
 from ecd import submit
+
+
 class ECException(Exception):
     pass
 
@@ -92,7 +95,7 @@ class BaseSolution(ABC):
     def part(self):
         if not hasattr(self, "_part"):
             raise NotImplementedError("explicitly define Solution._part")
-        
+
         if self._part not in (1, 2, 3):
             raise ValueError("Part must be 1, 2 or 3")
 
@@ -110,8 +113,10 @@ class BaseSolution(ABC):
         filename = f"input{self._part}.txt"
 
         input_file = Path(
-            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)),
-            filename
+            Path(
+                str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)
+            ),
+            filename,
         )
 
         if not input_file.exists():
@@ -130,7 +135,9 @@ class BaseSolution(ABC):
     @final
     def save(self, part, res, tm):
         answer_path = Path(
-            Path(str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)),
+            Path(
+                str(Path(__file__).parent.parent) + "/quest" + str(self._quest).zfill(2)
+            ),
             f"ans_{part}.txt",
         )
 
@@ -167,11 +174,12 @@ class BaseSolution(ABC):
             if submit_to_ec:
                 self.submit_puzzle(part, res)
 
+
 # Concrete Solutions
 class InputAsStringSolution(BaseSolution):
     def __init__(self, part, to_int=False):
         super().__init__(
-            part = part,
+            part=part,
             lines=False,
             csv=False,
             two_dimensional=False,
@@ -188,7 +196,7 @@ class InputAsStringSolution(BaseSolution):
 class InputAsLinesSolution(BaseSolution):
     def __init__(self, part, to_int=False, block=False):
         super().__init__(
-            part = part,
+            part=part,
             lines=True,
             csv=False,
             two_dimensional=False,
@@ -205,7 +213,7 @@ class InputAsLinesSolution(BaseSolution):
 class InputAsCSVSolution(BaseSolution):
     def __init__(self, part, separator=",", to_int=False):
         super().__init__(
-            part = part,
+            part=part,
             lines=False,
             csv=True,
             two_dimensional=False,
@@ -222,7 +230,7 @@ class InputAsCSVSolution(BaseSolution):
 class InputAsIntCSVLineSolution(BaseSolution):
     def __init__(self, part, separator=","):
         super().__init__(
-            part = part,
+            part=part,
             lines=False,
             csv=False,
             two_dimensional=False,
@@ -239,7 +247,7 @@ class InputAsIntCSVLineSolution(BaseSolution):
 class InputAs2DSolution(BaseSolution):
     def __init__(self, part):
         super().__init__(
-            part = part,
+            part=part,
             lines=False,
             csv=False,
             two_dimensional=True,
@@ -256,7 +264,7 @@ class InputAs2DSolution(BaseSolution):
 class InputAsBlockSolution(BaseSolution):
     def __init__(self, part):
         super().__init__(
-            part = part,
+            part=part,
             lines=False,
             csv=False,
             two_dimensional=False,

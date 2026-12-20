@@ -1,10 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/1
 
+import re
 import time
 from collections import Counter
-import re
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsStringSolution):
     _year = 2026
@@ -15,13 +16,13 @@ class Solution(InputAsStringSolution):
     def FightSingles(self, input):
         creatures = Counter(input)
 
-        return creatures["B"] + 3 * creatures["C"] 
+        return creatures["B"] + 3 * creatures["C"]
 
     def FightPairs(self, input):
-        #ord('A') is 65 single 0 pair 1
-        #ord('B') is 66 single 1 pair 2
-        #ord('C') is 67 single 3 pair 4
-        #ord('D') is 68 single 5 pair 6
+        # ord('A') is 65 single 0 pair 1
+        # ord('B') is 66 single 1 pair 2
+        # ord('C') is 67 single 3 pair 4
+        # ord('D') is 68 single 5 pair 6
         def potions(n, single):
             return max(0, 2 * (n - 65) - 1) + (not single)
 
@@ -31,11 +32,11 @@ class Solution(InputAsStringSolution):
 
             if first != "x" and second != "x":
                 res += potions(ord(first), False)
-                res += potions(ord(second), False)    
+                res += potions(ord(second), False)
             elif first == "x" and second != "x":
-                res += potions(ord(second), True) 
+                res += potions(ord(second), True)
             elif second == "x" and first != "x":
-                res += potions(ord(first), True) 
+                res += potions(ord(first), True)
 
         return res
 

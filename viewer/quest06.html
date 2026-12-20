@@ -1,0 +1,151 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 06</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/6</span>
+<span></span>
+<span>import time</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>import networkx as nx</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 6</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        G = nx.DiGraph()</span>
+<span></span>
+<span>        fruit_id = 0</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            parent, children = line.split(":")</span>
+<span></span>
+<span>            for child in children.split(","):</span>
+<span>                if child == "@":</span>
+<span>                    child = f"@{fruit_id}"</span>
+<span>                    fruit_id += 1</span>
+<span></span>
+<span>                G.add_edge(parent, child)</span>
+<span></span>
+<span>        return G</span>
+<span></span>
+<span>    def FindSingularity(self, input, part):</span>
+<span>        G = self.Parse(input)</span>
+<span></span>
+<span>        if part == 3:</span>
+<span>            G.remove_nodes_from(["BUG", "ANT"])</span>
+<span></span>
+<span>        # i could use nx.shortest_path in parts 1 and 2 but in part 3, since I remove the bugs and ants and it causes some fruits to detach from RR</span>
+<span>        # nx.single_source_shortest_path only returns paths reachable from RR</span>
+<span>        paths = {</span>
+<span>            fruit: path</span>
+<span>            for fruit, path in nx.single_source_shortest_path(G, "RR").items()</span>
+<span>            if fruit.startswith("@")</span>
+<span>        }</span>
+<span></span>
+<span>        depths = Counter(len(path) - 1 for path in paths.values())</span>
+<span></span>
+<span>        unique_paths = [path for path in paths.values() if depths[len(path) - 1] == 1]</span>
+<span></span>
+<span>        if not unique_paths:</span>
+<span>            return None</span>
+<span></span>
+<span>        path = max(unique_paths, key=len)</span>
+<span></span>
+<span>        if part == 1:</span>
+<span>            return "".join(path[:-1]) + "@"</span>
+<span>        else:</span>
+<span>            return "".join(node[0] for node in path)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindSingularity(input, 1)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindSingularity(input, 2)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindSingularity(input, 3)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

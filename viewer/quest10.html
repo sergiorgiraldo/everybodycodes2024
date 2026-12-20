@@ -1,0 +1,270 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 10</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/10</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 10</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return [list(line) for line in input]</span>
+<span></span>
+<span>    # 8 X 8 grids</span>
+<span>    def ParseStack(self, input):</span>
+<span>        grids = []</span>
+<span>        for i in range(0, len(input), 9):</span>
+<span>            for j in range(0, len(input[i]), 9):</span>
+<span>                grids.append([list(line[j : j + 8]) for line in input[i : i + 8]])</span>
+<span></span>
+<span>        return grids</span>
+<span></span>
+<span>    # .   01234567</span>
+<span>    #  0 **PCBS**</span>
+<span>    #  1 **RLNW**</span>
+<span>    #  2 BV....PT</span>
+<span>    #  3 CR....HZ</span>
+<span>    #  4 FL....JW</span>
+<span>    #  5 SG....MN</span>
+<span>    #  6 **FTZV**</span>
+<span>    #  7 **GMJH**</span>
+<span>    #  find the symbols in the position marked with .</span>
+<span>    def GetRunicWord(self, input):</span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        return self.FillGrid(grid)</span>
+<span></span>
+<span>    def FillGrid(self, grid):</span>
+<span>        runic = []</span>
+<span></span>
+<span>        for row in range(2, 6):</span>
+<span>            for col in range(2, 6):</span>
+<span>                symbols_row = [grid[row][0], grid[row][1], grid[row][6], grid[row][7]]</span>
+<span>                symbols_col = [grid[0][col], grid[1][col], grid[6][col], grid[7][col]]</span>
+<span></span>
+<span>                for symbol in symbols_row:</span>
+<span>                    if symbol in symbols_col:</span>
+<span>                        runic.append(symbol)</span>
+<span>                        break</span>
+<span></span>
+<span>        return "".join(runic)</span>
+<span></span>
+<span>    # ord("A") is 65 power 1, ord("B") is 66 power 2, ...</span>
+<span>    def GetRunicPower(self, runic):</span>
+<span>        total = 0</span>
+<span></span>
+<span>        for position, char in enumerate(runic):</span>
+<span>            total += (position + 1) * (ord(char) - 64)</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def GetTotalRunicPower(self, input):</span>
+<span>        total = 0</span>
+<span></span>
+<span>        grids = self.ParseStack(input)</span>
+<span></span>
+<span>        for grid in grids:</span>
+<span>            runic = self.FillGrid(grid)</span>
+<span>            total += self.GetRunicPower(runic)</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def FillWall(self, wall, start_row, start_col):</span>
+<span>        changed = False</span>
+<span></span>
+<span>        # Fill the central 4x4 grid</span>
+<span>        for row in range(2, 6):</span>
+<span>            for col in range(2, 6):</span>
+<span></span>
+<span>                r = start_row + row</span>
+<span>                c = start_col + col</span>
+<span></span>
+<span>                if wall[r][c] != ".":</span>
+<span>                    continue</span>
+<span></span>
+<span>                symbols_row = {wall[r][start_col + i] for i in [0, 1, 6, 7]} - {"?"}</span>
+<span></span>
+<span>                symbols_col = {wall[start_row + i][c] for i in [0, 1, 6, 7]} - {"?"}</span>
+<span></span>
+<span>                used = {</span>
+<span>                    wall[start_row + i][start_col + j]</span>
+<span>                    for i in range(2, 6)</span>
+<span>                    for j in range(2, 6)</span>
+<span>                } - {"."}</span>
+<span></span>
+<span>                # Find matching symbols</span>
+<span>                candidates = (symbols_row & symbols_col) - used</span>
+<span></span>
+<span>                # Handle unknown symbols</span>
+<span>                if not candidates and len(symbols_row) < 4 and len(symbols_col) == 4:</span>
+<span>                    candidates = symbols_col - used</span>
+<span>                if not candidates and len(symbols_col) < 4 and len(symbols_row) == 4:</span>
+<span>                    candidates = symbols_row - used</span>
+<span></span>
+<span>                if len(candidates) == 1:</span>
+<span>                    wall[r][c] = candidates.pop()</span>
+<span>                    changed = True</span>
+<span></span>
+<span>        # Resolve unknown symbols using completed rows and columns</span>
+<span>        for is_row in [True, False]:</span>
+<span>            for i in range(2, 6):</span>
+<span></span>
+<span>                if is_row:</span>
+<span>                    inner = [(start_row + i, start_col + k) for k in range(2, 6)]</span>
+<span></span>
+<span>                    outer = [(start_row + i, start_col + k) for k in [0, 1, 6, 7]]</span>
+<span>                else:  # is_column</span>
+<span>                    inner = [(start_row + k, start_col + i) for k in range(2, 6)]</span>
+<span></span>
+<span>                    outer = [(start_row + k, start_col + i) for k in [0, 1, 6, 7]]</span>
+<span></span>
+<span>                for target, other, missing in [</span>
+<span>                    (inner, outer, "."),</span>
+<span>                    (outer, inner, "?"),</span>
+<span>                ]:</span>
+<span>                    target_symbols = [wall[r][c] for r, c in target]</span>
+<span>                    other_symbols = [wall[r][c] for r, c in other]</span>
+<span></span>
+<span>                    if target_symbols.count(missing) == 1 and all(</span>
+<span>                        x not in ".?" for x in other_symbols</span>
+<span>                    ):</span>
+<span>                        difference = set(other_symbols) - set(target_symbols)</span>
+<span></span>
+<span>                        if len(difference) == 1:</span>
+<span>                            index = target_symbols.index(missing)</span>
+<span>                            r, c = target[index]</span>
+<span></span>
+<span>                            wall[r][c] = difference.pop()</span>
+<span>                            changed = True</span>
+<span></span>
+<span>        return changed</span>
+<span></span>
+<span>    def BuildShrine(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        wall = self.Parse(input)</span>
+<span>        height = len(wall)</span>
+<span>        width = len(wall[0])</span>
+<span></span>
+<span>        # 8x8 grids overlap by 2 positions</span>
+<span>        positions = [</span>
+<span>            (row, col)</span>
+<span>            for row in range(0, height - 7, 6)</span>
+<span>            for col in range(0, width - 7, 6)</span>
+<span>        ]</span>
+<span></span>
+<span>        changed = True</span>
+<span>        while changed:</span>
+<span>            changed = False</span>
+<span></span>
+<span>            for row, col in positions:</span>
+<span>                if self.FillWall(wall, row, col):</span>
+<span>                    changed = True</span>
+<span></span>
+<span>        total = 0</span>
+<span></span>
+<span>        for row, col in positions:</span>
+<span>            runic = "".join(</span>
+<span>                wall[row + i][col + j] for i in range(2, 6) for j in range(2, 6)</span>
+<span>            )</span>
+<span></span>
+<span>            # Only complete words with 16 unique letters are valid</span>
+<span>            if runic.isalpha() and len(set(runic)) == 16:</span>
+<span>                total += self.GetRunicPower(runic)</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetRunicWord(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetTotalRunicPower(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.BuildShrine(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

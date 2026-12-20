@@ -1,7 +1,9 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/4
 
 import time
+
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -12,8 +14,8 @@ class Solution(InputAsLinesSolution):
     def HammerTheNails(self, input, optimize=False):
         if optimize:
             input.sort()
-            base = input[len(input)//2]
-        else:    
+            base = input[len(input) // 2]
+        else:
             base = min(input)
 
         return sum(abs(nail - base) for nail in input)

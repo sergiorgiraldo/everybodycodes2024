@@ -1,10 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/7
 
 import time
-from itertools import combinations
 from bisect import bisect_right
+from itertools import combinations
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -12,11 +13,7 @@ class Solution(InputAsLinesSolution):
 
     _is_debugging = False
 
-    operations = {
-        "+": lambda v: v + 1,
-        "-": lambda v: v - 1,
-        "=": lambda v: v
-    }
+    operations = {"+": lambda v: v + 1, "-": lambda v: v - 1, "=": lambda v: v}
 
     def Parse(self, input, size):
 
@@ -28,7 +25,9 @@ class Solution(InputAsLinesSolution):
 
             repetitions = (size + len(plans) - 1) // len(plans)
 
-            chariots[chariot] = [self.operations[plan] for plan in (plans * repetitions)[:size]]
+            chariots[chariot] = [
+                self.operations[plan] for plan in (plans * repetitions)[:size]
+            ]
 
         return chariots
 
@@ -41,12 +40,7 @@ class Solution(InputAsLinesSolution):
         return top + right + bottom + left + "S"
 
     def ParseComplexTrack(self, track):
-        directions = [
-            (0, 1),    # right
-            (1, 0),    # down
-            (0, -1),   # left
-            (-1, 0)    # up
-        ]
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # right  # down  # left  # up
 
         cells = {
             (r, c): char
@@ -68,10 +62,7 @@ class Solution(InputAsLinesSolution):
                 new_direction = (direction + turn) % 4
                 dr, dc = directions[new_direction]
 
-                next_position = (
-                    position[0] + dr,
-                    position[1] + dc
-                )
+                next_position = (position[0] + dr, position[1] + dc)
 
                 if next_position == start and len(visited) == len(cells):
                     result.append("S")
@@ -106,12 +97,12 @@ class Solution(InputAsLinesSolution):
 
     def SimulateChariots(self, input):
         chariots = self.Parse(input, 10)
-        
+
         accum = {}
-        
+
         for chariot, plans in chariots.items():
             current = 10
-            
+
             accum[chariot] = 0
 
             for plan in plans:
@@ -127,10 +118,10 @@ class Solution(InputAsLinesSolution):
         chariots = self.Parse(input, len(track) * 10)
 
         accum = {}
-        
+
         for chariot, plans in chariots.items():
             current = 10
-            
+
             accum[chariot] = 0
 
             for position, terrain in enumerate(track * 10):
@@ -139,7 +130,7 @@ class Solution(InputAsLinesSolution):
                 else:
                     current = self.operations[terrain](current)
 
-                current = max(0, current) #power cannot be less than zero
+                current = max(0, current)  # power cannot be less than zero
                 accum[chariot] += current
 
         sorted_chariots = sorted(accum, key=accum.get, reverse=True)
@@ -172,11 +163,7 @@ class Solution(InputAsLinesSolution):
     # To optimize, i know each plan contains 11 actions. After 11 complete laps, both the track and the action plan return to their starting positions.
     # I can calculate a block of 11 laps once, then apply its effects 184 times (2024 // 11)
     def CalculateEssence(self, plan, track, loops):
-        changes = {
-            "+": 1,
-            "-": -1,
-            "=": 0
-        }
+        changes = {"+": 1, "-": -1, "=": 0}
 
         block_loops = min(len(plan), loops)
 
@@ -218,18 +205,11 @@ class Solution(InputAsLinesSolution):
 
             count = size - index
 
-            correction = (
-                threshold_sum[-1]
-                - threshold_sum[index]
-                - count * current
-            )
+            correction = threshold_sum[-1] - threshold_sum[index] - count * current
 
             accum += size * current + prefix_sum + correction
 
-            current = max(
-                current + prefix,
-                threshold + prefix
-            )
+            current = max(current + prefix, threshold + prefix)
 
         return accum
 
@@ -278,16 +258,16 @@ class Solution(InputAsLinesSolution):
         start_time = time.time()
 
         map = [
-                "S-=++=-==++=++=-=+=-=+=+=--=-=++=-==++=-+=-=+=-=+=+=++=-+==++=++=-=-=--",
-                "-                                                                     -",
-                "=                                                                     =",
-                "+                                                                     +",
-                "=                                                                     +",
-                "+                                                                     =",
-                "=                                                                     =",
-                "-                                                                     -",
-                "--==++++==+=+++-=+=-=+=-+-=+-=+-=+=-=+=--=+++=++=+++==++==--=+=++==+++-"
-                ]
+            "S-=++=-==++=++=-=+=-=+=+=--=-=++=-==++=-+=-=+=-=+=+=++=-+==++=++=-=-=--",
+            "-                                                                     -",
+            "=                                                                     =",
+            "+                                                                     +",
+            "=                                                                     +",
+            "+                                                                     =",
+            "=                                                                     =",
+            "-                                                                     -",
+            "--==++++==+=+++-=+=-=+=-+-=+-=+-=+=-=+=--=+++=++=+++==++==--=+=++==+++-",
+        ]
 
         res = self.pt2(self.input, map)
 
@@ -299,17 +279,17 @@ class Solution(InputAsLinesSolution):
         start_time = time.time()
 
         map = [
-                "S+= +=-== +=++=     =+=+=--=    =-= ++=     +=-  =+=++=-+==+ =++=-=-=--",
-                "- + +   + =   =     =      =   == = - -     - =  =         =-=        -",
-                "= + + +-- =-= ==-==-= --++ +  == == = +     - =  =    ==++=    =++=-=++",
-                "+ + + =     +         =  + + == == ++ =     = =  ==   =   = =++=",
-                "= = + + +== +==     =++ == =+=  =  +  +==-=++ =   =++ --= + =",
-                "+ ==- = + =   = =+= =   =       ++--          +     =   = = =--= ==++==",
-                "=     ==- ==+-- = = = ++= +=--      ==+ ==--= +--+=-= ==- ==   =+=    =",
-                "-               = = = =   +  +  ==+ = = +   =        ++    =          -",
-                "-               = + + =   +  -  = + = = +   =        +     =          -",
-                "--==++++==+=+++-= =-= =-+-=  =+-= =-= =--   +=++=+++==     -=+=++==+++-"
-                ]
+            "S+= +=-== +=++=     =+=+=--=    =-= ++=     +=-  =+=++=-+==+ =++=-=-=--",
+            "- + +   + =   =     =      =   == = - -     - =  =         =-=        -",
+            "= + + +-- =-= ==-==-= --++ +  == == = +     - =  =    ==++=    =++=-=++",
+            "+ + + =     +         =  + + == == ++ =     = =  ==   =   = =++=",
+            "= = + + +== +==     =++ == =+=  =  +  +==-=++ =   =++ --= + =",
+            "+ ==- = + =   = =+= =   =       ++--          +     =   = = =--= ==++==",
+            "=     ==- ==+-- = = = ++= +=--      ==+ ==--= +--+=-= ==- ==   =+=    =",
+            "-               = = = =   +  +  ==+ = = +   =        ++    =          -",
+            "-               = + + =   +  -  = + = = +   =        +     =          -",
+            "--==++++==+=+++-= =-= =-+-=  =+-= =-= =--   +=++=+++==     -=+=++==+++-",
+        ]
 
         res = self.pt3(self.input, map)
 

@@ -4,13 +4,14 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 3
 
     _is_debugging = False
 
-    #works well with complex numbers
+    # works well with complex numbers
     def Parse(self, input):
         landscape = {
             row + column * 1j: 1 if char == "#" else 0
@@ -20,18 +21,18 @@ class Solution(InputAsLinesSolution):
 
         return landscape
 
-    def Dig(self, input, diagonals = False):
+    def Dig(self, input, diagonals=False):
         landscape = self.Parse(input)
 
         res = sum(landscape.values())
 
         directions = [1, -1, 1j, -1j]
 
-        if diagonals: 
-            directions.append(1+1j)
-            directions.append(1-1j)
-            directions.append(-1-1j)
-            directions.append(-1+1j)
+        if diagonals:
+            directions.append(1 + 1j)
+            directions.append(1 - 1j)
+            directions.append(-1 - 1j)
+            directions.append(-1 + 1j)
 
         digging = True
         while digging:
@@ -41,14 +42,16 @@ class Solution(InputAsLinesSolution):
                 if height != 0:
                     candidate = height + 1
 
-                    if all(candidate - landscape.get(point + direction, 0) <= 1
-                            for direction in directions):
+                    if all(
+                        candidate - landscape.get(point + direction, 0) <= 1
+                        for direction in directions
+                    ):
                         landscape[point] += 1
                         res += 1
                         digging = True
 
         return res
-                
+
     def pt1(self, input):
         self.debug(input)
 

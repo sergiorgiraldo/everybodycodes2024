@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsStringSolution):
     _year = 2024
     _quest = 8
@@ -14,23 +15,23 @@ class Solution(InputAsStringSolution):
         total_blocks = 0
 
         # with every layer, (layer + 1) * 2 blocks are used
-        for width  in range(1, input, 2): #width increases by 2 on each layer
+        for width in range(1, input, 2):  # width increases by 2 on each layer
             if total_blocks + width > input:
                 return width * (total_blocks + width - input)
 
-            total_blocks += width        
+            total_blocks += width
 
     def BuildMarblePyramid(self, input, test):
         priests = input
 
-        #magic numbers from the puzzle
+        # magic numbers from the puzzle
         if test:
             acolytes = 5
-            blocks   = 50
+            blocks = 50
         else:
             acolytes = 1_111
-            blocks   = 20_240_000
-            
+            blocks = 20_240_000
+
         total_blocks = 1
         current_thickness = 1
         width = 1
@@ -46,13 +47,13 @@ class Solution(InputAsStringSolution):
     def BuildPlatinumPyramid(self, input, test):
         priests = input
 
-        #magic numbers from the puzzle
+        # magic numbers from the puzzle
         if test:
             acolytes = 5
-            blocks   = 160
+            blocks = 160
         else:
             acolytes = 10
-            blocks   = 202_400_000
+            blocks = 202_400_000
 
         heights = [1]
         thickness = 1
@@ -68,14 +69,14 @@ class Solution(InputAsStringSolution):
             heights = [0] + heights + [0]
             for i in range(len(heights)):
                 heights[i] += thickness
-            
+
             num_blocks = sum(heights)
 
             estimate_to_remove = priests * width
             for i in range(1, len(heights) - 1):
                 removed_blocks = (estimate_to_remove * heights[i]) % acolytes
                 num_blocks -= removed_blocks
-            
+
             total_blocks = num_blocks
 
         return total_blocks - blocks
@@ -85,12 +86,12 @@ class Solution(InputAsStringSolution):
 
         return self.BuildStonePyramid(input)
 
-    def pt2(self, input, test = False):
+    def pt2(self, input, test=False):
         self.debug(input)
 
         return self.BuildMarblePyramid(input, test)
 
-    def pt3(self, input, test = False):
+    def pt3(self, input, test=False):
         self.debug(input)
 
         return self.BuildPlatinumPyramid(input, test)

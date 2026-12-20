@@ -1,0 +1,347 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 07</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/7</span>
+<span></span>
+<span>import time</span>
+<span>from bisect import bisect_right</span>
+<span>from itertools import combinations</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 7</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    operations = {"+": lambda v: v + 1, "-": lambda v: v - 1, "=": lambda v: v}</span>
+<span></span>
+<span>    def Parse(self, input, size):</span>
+<span></span>
+<span>        chariots = {}</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            chariot, plans = line.split(":")</span>
+<span>            plans = plans.split(",")</span>
+<span></span>
+<span>            repetitions = (size + len(plans) - 1) // len(plans)</span>
+<span></span>
+<span>            chariots[chariot] = [</span>
+<span>                self.operations[plan] for plan in (plans * repetitions)[:size]</span>
+<span>            ]</span>
+<span></span>
+<span>        return chariots</span>
+<span></span>
+<span>    def ParseTrack(self, track):</span>
+<span>        top = track[0][1:]</span>
+<span>        right = "".join(row[-1] for row in track[1:])</span>
+<span>        bottom = track[-1][-2::-1]</span>
+<span>        left = "".join(row[0] for row in track[-2:0:-1])</span>
+<span></span>
+<span>        return top + right + bottom + left + "S"</span>
+<span></span>
+<span>    def ParseComplexTrack(self, track):</span>
+<span>        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # right  # down  # left  # up</span>
+<span></span>
+<span>        cells = {</span>
+<span>            (r, c): char</span>
+<span>            for r, row in enumerate(track)</span>
+<span>            for c, char in enumerate(row)</span>
+<span>            if char != " "</span>
+<span>        }</span>
+<span></span>
+<span>        start = next(pos for pos, char in cells.items() if char == "S")</span>
+<span></span>
+<span>        position = start</span>
+<span>        direction = 0</span>
+<span>        visited = {start}</span>
+<span>        result = []</span>
+<span></span>
+<span>        while True:</span>
+<span>            # Prefer straight, then right, then left</span>
+<span>            for turn in (0, 1, -1):</span>
+<span>                new_direction = (direction + turn) % 4</span>
+<span>                dr, dc = directions[new_direction]</span>
+<span></span>
+<span>                next_position = (position[0] + dr, position[1] + dc)</span>
+<span></span>
+<span>                if next_position == start and len(visited) == len(cells):</span>
+<span>                    result.append("S")</span>
+<span>                    return "".join(result)</span>
+<span></span>
+<span>                if next_position in cells and next_position not in visited:</span>
+<span>                    position = next_position</span>
+<span>                    direction = new_direction</span>
+<span></span>
+<span>                    visited.add(position)</span>
+<span>                    result.append(cells[position])</span>
+<span>                    break</span>
+<span>            else:</span>
+<span>                raise ValueError("Could not complete the track")</span>
+<span></span>
+<span>    def GeneratePlans(self):</span>
+<span>        positions = range(11)</span>
+<span></span>
+<span>        for plus in combinations(positions, 5):</span>
+<span>            remaining = [i for i in positions if i not in plus]</span>
+<span></span>
+<span>            for minus in combinations(remaining, 3):</span>
+<span>                plan = ["="] * 11</span>
+<span></span>
+<span>                for i in plus:</span>
+<span>                    plan[i] = "+"</span>
+<span></span>
+<span>                for i in minus:</span>
+<span>                    plan[i] = "-"</span>
+<span></span>
+<span>                yield "".join(plan)</span>
+<span></span>
+<span>    def SimulateChariots(self, input):</span>
+<span>        chariots = self.Parse(input, 10)</span>
+<span></span>
+<span>        accum = {}</span>
+<span></span>
+<span>        for chariot, plans in chariots.items():</span>
+<span>            current = 10</span>
+<span></span>
+<span>            accum[chariot] = 0</span>
+<span></span>
+<span>            for plan in plans:</span>
+<span>                current = plan(current)</span>
+<span>                accum[chariot] += current</span>
+<span></span>
+<span>        sorted_chariots = sorted(accum, key=accum.get, reverse=True)</span>
+<span></span>
+<span>        return "".join(sorted_chariots)</span>
+<span></span>
+<span>    def RaceKnights(self, input, map):</span>
+<span>        track = self.ParseTrack(map)</span>
+<span>        chariots = self.Parse(input, len(track) * 10)</span>
+<span></span>
+<span>        accum = {}</span>
+<span></span>
+<span>        for chariot, plans in chariots.items():</span>
+<span>            current = 10</span>
+<span></span>
+<span>            accum[chariot] = 0</span>
+<span></span>
+<span>            for position, terrain in enumerate(track * 10):</span>
+<span>                if terrain == "=" or terrain == "S":</span>
+<span>                    current = plans[position](current)</span>
+<span>                else:</span>
+<span>                    current = self.operations[terrain](current)</span>
+<span></span>
+<span>                current = max(0, current)  # power cannot be less than zero</span>
+<span>                accum[chariot] += current</span>
+<span></span>
+<span>        sorted_chariots = sorted(accum, key=accum.get, reverse=True)</span>
+<span></span>
+<span>        return "".join(sorted_chariots)</span>
+<span></span>
+<span>    # def CalculateEssence(self, plan, track, loops):</span>
+<span>    #     changes = {</span>
+<span>    #         "+": 1,</span>
+<span>    #         "-": -1,</span>
+<span>    #         "=": 0</span>
+<span>    #     }</span>
+<span>    #</span>
+<span>    #     current = 10</span>
+<span>    #     accum = 0</span>
+<span>    #</span>
+<span>    #     for position, terrain in enumerate(track * loops):</span>
+<span>    #         action = plan[position % len(plan)]</span>
+<span>    #</span>
+<span>    #         if terrain not in ("=", "S"):</span>
+<span>    #             action = terrain</span>
+<span>    #</span>
+<span>    #         current = max(0, current + changes[action])</span>
+<span>    #         accum += current</span>
+<span>    #</span>
+<span>    #     return accum</span>
+<span></span>
+<span>    # This was a straightforward implementation, but it halted my mac :) For every one of the 9240 plans (11!/(5!3!3!)), I simulate 2024 complete loops.</span>
+<span>    # If my track contains 300 segments, that means approximately 5.6 billions iterations</span>
+<span>    # To optimize, i know each plan contains 11 actions. After 11 complete laps, both the track and the action plan return to their starting positions.</span>
+<span>    # I can calculate a block of 11 laps once, then apply its effects 184 times (2024 // 11)</span>
+<span>    def CalculateEssence(self, plan, track, loops):</span>
+<span>        changes = {"+": 1, "-": -1, "=": 0}</span>
+<span></span>
+<span>        block_loops = min(len(plan), loops)</span>
+<span></span>
+<span>        while loops % block_loops != 0:</span>
+<span>            block_loops -= 1</span>
+<span></span>
+<span>        repetitions = loops // block_loops</span>
+<span></span>
+<span>        block = track * block_loops</span>
+<span></span>
+<span>        prefix = 0</span>
+<span>        minimum = 0</span>
+<span>        prefix_sum = 0</span>
+<span></span>
+<span>        thresholds = []</span>
+<span>        threshold_sum = [0]</span>
+<span></span>
+<span>        for position, terrain in enumerate(block):</span>
+<span>            action = plan[position % len(plan)]</span>
+<span></span>
+<span>            if terrain not in ("=", "S"):</span>
+<span>                action = terrain</span>
+<span></span>
+<span>            prefix += changes[action]</span>
+<span>            minimum = min(minimum, prefix)</span>
+<span></span>
+<span>            prefix_sum += prefix</span>
+<span></span>
+<span>            threshold = -minimum</span>
+<span>            thresholds.append(threshold)</span>
+<span>            threshold_sum.append(threshold_sum[-1] + threshold)</span>
+<span></span>
+<span>        current = 10</span>
+<span>        accum = 0</span>
+<span>        size = len(block)</span>
+<span></span>
+<span>        for _ in range(repetitions):</span>
+<span>            index = bisect_right(thresholds, current)</span>
+<span></span>
+<span>            count = size - index</span>
+<span></span>
+<span>            correction = threshold_sum[-1] - threshold_sum[index] - count * current</span>
+<span></span>
+<span>            accum += size * current + prefix_sum + correction</span>
+<span></span>
+<span>            current = max(current + prefix, threshold + prefix)</span>
+<span></span>
+<span>        return accum</span>
+<span></span>
+<span>    def RaceDuel(self, input, map):</span>
+<span>        track = self.ParseComplexTrack(map)</span>
+<span></span>
+<span>        rival = input[0].split(":")[1].replace(",", "")</span>
+<span></span>
+<span>        rival_essence = self.CalculateEssence(rival, track, 2024)</span>
+<span></span>
+<span>        victories = 0</span>
+<span></span>
+<span>        for plan in self.GeneratePlans():</span>
+<span>            essence = self.CalculateEssence(plan, track, 2024)</span>
+<span></span>
+<span>            if essence > rival_essence:</span>
+<span>                victories += 1</span>
+<span></span>
+<span>        return victories</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.SimulateChariots(input)</span>
+<span></span>
+<span>    def pt2(self, input, map):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.RaceKnights(input, map)</span>
+<span></span>
+<span>    def pt3(self, input, map):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.RaceDuel(input, map)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        map = [</span>
+<span>            "S-=++=-==++=++=-=+=-=+=+=--=-=++=-==++=-+=-=+=-=+=+=++=-+==++=++=-=-=--",</span>
+<span>            "-                                                                     -",</span>
+<span>            "=                                                                     =",</span>
+<span>            "+                                                                     +",</span>
+<span>            "=                                                                     +",</span>
+<span>            "+                                                                     =",</span>
+<span>            "=                                                                     =",</span>
+<span>            "-                                                                     -",</span>
+<span>            "--==++++==+=+++-=+=-=+=-+-=+-=+-=+=-=+=--=+++=++=+++==++==--=+=++==+++-",</span>
+<span>        ]</span>
+<span></span>
+<span>        res = self.pt2(self.input, map)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        map = [</span>
+<span>            "S+= +=-== +=++=     =+=+=--=    =-= ++=     +=-  =+=++=-+==+ =++=-=-=--",</span>
+<span>            "- + +   + =   =     =      =   == = - -     - =  =         =-=        -",</span>
+<span>            "= + + +-- =-= ==-==-= --++ +  == == = +     - =  =    ==++=    =++=-=++",</span>
+<span>            "+ + + =     +         =  + + == == ++ =     = =  ==   =   = =++=",</span>
+<span>            "= = + + +== +==     =++ == =+=  =  +  +==-=++ =   =++ --= + =",</span>
+<span>            "+ ==- = + =   = =+= =   =       ++--          +     =   = = =--= ==++==",</span>
+<span>            "=     ==- ==+-- = = = ++= +=--      ==+ ==--= +--+=-= ==- ==   =+=    =",</span>
+<span>            "-               = = = =   +  +  ==+ = = +   =        ++    =          -",</span>
+<span>            "-               = + + =   +  -  = + = = +   =        +     =          -",</span>
+<span>            "--==++++==+=+++-= =-= =-+-=  =+-= =-= =--   +=++=+++==     -=+=++==+++-",</span>
+<span>        ]</span>
+<span></span>
+<span>        res = self.pt3(self.input, map)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

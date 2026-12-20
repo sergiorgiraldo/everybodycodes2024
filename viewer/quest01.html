@@ -1,0 +1,158 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 01</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/1</span>
+<span></span>
+<span>import re</span>
+<span>import time</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2026</span>
+<span>    _quest = 1</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def FightSingles(self, input):</span>
+<span>        creatures = Counter(input)</span>
+<span></span>
+<span>        return creatures["B"] + 3 * creatures["C"]</span>
+<span></span>
+<span>    def FightPairs(self, input):</span>
+<span>        # ord('A') is 65 single 0 pair 1</span>
+<span>        # ord('B') is 66 single 1 pair 2</span>
+<span>        # ord('C') is 67 single 3 pair 4</span>
+<span>        # ord('D') is 68 single 5 pair 6</span>
+<span>        def potions(n, single):</span>
+<span>            return max(0, 2 * (n - 65) - 1) + (not single)</span>
+<span></span>
+<span>        res = 0</span>
+<span>        for pair in re.findall(r"[A-Xa-x]{2}", input):</span>
+<span>            first, second = pair</span>
+<span></span>
+<span>            if first != "x" and second != "x":</span>
+<span>                res += potions(ord(first), False)</span>
+<span>                res += potions(ord(second), False)</span>
+<span>            elif first == "x" and second != "x":</span>
+<span>                res += potions(ord(second), True)</span>
+<span>            elif second == "x" and first != "x":</span>
+<span>                res += potions(ord(first), True)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def FightTriples(self, input):</span>
+<span>        # ord('A') is 65: single 0, pair 1, triple 2</span>
+<span>        # ord('B') is 66: single 1, pair 2, triple 3</span>
+<span>        # ord('C') is 67: single 3, pair 4, triple 5</span>
+<span>        # ord('D') is 68: single 5, pair 6, triple 7</span>
+<span></span>
+<span>        def potions(n, bonus):</span>
+<span>            return max(0, 2 * (n - 65) - 1) + bonus</span>
+<span></span>
+<span>        res = 0</span>
+<span></span>
+<span>        for triple in re.findall(r"[A-Xa-x]{3}", input):</span>
+<span>            creatures = [c for c in triple if c != "x"]</span>
+<span>            bonus = max(0, len(creatures) - 1)</span>
+<span></span>
+<span>            for creature in creatures:</span>
+<span>                res += potions(ord(creature), bonus)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        res = self.FightSingles(input)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        res = self.FightPairs(input)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        res = self.FightTriples(input)</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

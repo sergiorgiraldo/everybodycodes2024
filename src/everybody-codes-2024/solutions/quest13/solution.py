@@ -34,7 +34,7 @@ class Solution(InputAsLinesSolution):
     def ScapeTheMaze(self, input):
         grid, starts, end = self.Parse(input)
 
-        costs = {point:1e80 for point in grid}
+        costs = {point:1_000_000 for point in grid} #big enough
         costs[end] = 0
 
         candidates = set(self.GetPossiblePositions(grid, end))
@@ -44,7 +44,7 @@ class Solution(InputAsLinesSolution):
             
             for point in candidates:
                 candidates = self.GetPossiblePositions(grid, point)
-                new_cost = min([costs[candidate] + self.Heuristic(grid[point],grid[candidate]) + 1 for candidate in candidates] or [1e8])
+                new_cost = min([costs[candidate] + self.Heuristic(grid[point],grid[candidate]) + 1 for candidate in candidates] or [1_000_000])
                 
                 if new_cost < costs[point]:
                     costs[point] = new_cost

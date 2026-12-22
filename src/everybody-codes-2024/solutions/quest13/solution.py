@@ -29,7 +29,7 @@ class Solution(InputAsLinesSolution):
         return [candidate for candidate in self.GetAdjacentPoints(point) if candidate in grid]
 
     def Heuristic(self, a,b):
-        return min(abs(a - b),abs(10 - a + b),abs(10 - b + a))
+        return min(abs(a - b),abs(10 - a + b),abs(10 - b + a)) #10 is the number of levels
 
     def ScapeTheMaze(self, input):
         grid, starts, end = self.Parse(input)

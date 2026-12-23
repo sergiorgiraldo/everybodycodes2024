@@ -32,7 +32,9 @@ class Solution(InputAsLinesSolution):
 
         return grid, start, herbs
 
-    def CollectHerbs(self, grid, start, herbs):
+    def CollectHerbs(self, input):
+        grid, start, herbs = self.Parse(input)
+
         if start is None or start not in grid:
             return -1
 
@@ -75,19 +77,18 @@ class Solution(InputAsLinesSolution):
 
     def pt1(self, input):
         self.debug(input)
-
-        grid, start, herbs = self.Parse(input)
-        return self.CollectHerbs(grid, start, herbs)
+        
+        return self.CollectHerbs(input)
+    
     def pt2(self, input):
         self.debug(input)
-
-        grid, start, herbs = self.Parse(input)
-        return self.CollectHerbs(grid, start, herbs)    
+        
+        return self.CollectHerbs(input)    
+    
     def pt3(self, input):
         self.debug(input)
 
-        grid, start, herbs = self.Parse(input)
-        return self.CollectHerbs(grid, start, herbs)    
+        return self.CollectHerbs(input)    
     
     def part_1(self):
         start_time = time.time()

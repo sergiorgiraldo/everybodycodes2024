@@ -20,7 +20,7 @@ class Solution(InputAsLinesSolution):
     def Parse(self, input):
         grid = {}
         start = None
-        herbs = set()
+
         for y, line in enumerate(input):
             for x, char in enumerate(line):
                 p = complex(x, y)
@@ -32,122 +32,123 @@ class Solution(InputAsLinesSolution):
                 
                 if y == 0 and char == '.':
                     start = p
-                if char.isalpha():
-                    herbs.add(char)
 
-        return grid, start, sorted(herbs)
+        return grid, start
 
-    # I had to rewrite from scratch, look solution.first. It works pretty well for part 1 and 2, takes 25 minutes for part 3,
-    # well, still takes 25 seconds but i couldnt get bettter
-    # - A* instead of BFS: Explores states according to their estimated total route length, rather than simply their distance from the entrance.
-    # - Minimum spanning tree heuristic: Estimates the remaining distance needed to connect uncollected herb types and the entrance.
-    # - Precomputed distances: I run BFS once per herb type to calculate distances used by the heuristic
-    # - Integer annd Bitmasks: converts positions to integer indices for faster searches
-    # - Heuristic: never overestimates the necessary remaining distance, so A* returns the exact shortest route, not an approximation.
-    def Solve(self, text):
-        grid, start, herbs = self.Parse(text)
-        
-        if start not in grid:
-            return -1
-        k = len(herbs)
-        bits = {h: 1 << i for i, h in enumerate(herbs)}
-        target = (1 << k) - 1
-        cells = list(grid)
-        index = {p: i for i, p in enumerate(cells)}
-        neighbors = [[index[q] for d in self.DIRECTIONS if (q := p+d) in index] for p in cells]
-        labels = [bits.get(grid[p], 0) for p in cells]
-        start_id = index[start]
-        n = len(cells)
+    def CollectHerbs(self, grid, start):
+        target = frozenset(c for c in grid.values() if c.isalpha())
 
-        def distances(sources):
-            dist = [-1] * n
-            q = deque()
-            for s in sources:
-                dist[s] = 0
-                q.append(s)
-            while q:
-                p = q.popleft()
-                for v in neighbors[p]:
-                    if dist[v] < 0:
-                        dist[v] = dist[p] + 1
-                        q.append(v)
-            return dist
+        collected = frozenset()
+        if grid[start].isalpha():
+            collected = frozenset([grid[start]])
 
-        dist = [distances([start_id])]
-        for bit in [1 << i for i in range(k)]:
-            dist.append(distances([i for i, b in enumerate(labels) if b == bit]))
+        queue = deque([(start, collected, 0)])
+        seen = {(start, collected)}
 
-        # Metric lower bounds between the entrance and herb types.
-        metric = [[0] * (k+1) for _ in range(k+1)]
-        for a in range(k+1):
-            for b in range(a+1, k+1):
-                candidates = [dist[a][i] for i, lab in enumerate(labels) if (i == start_id if b == 0 else lab == (1 << (b-1)))]
-                value = min((d for d in candidates if d >= 0), default=10**9)
-                metric[a][b] = metric[b][a] = value
+        while queue:
+            pos, herbs, steps = queue.popleft()
 
-        # minimum spanning tree heuristic
-        @lru_cache(maxsize=None)
-        def mst(remaining):
-            nodes = [0] + [i+1 for i in range(k) if remaining & (1 << i)]
-            if len(nodes) == 1:
-                return 0
-            used = {nodes[0]}
-            best = {v: metric[0][v] for v in nodes[1:]}
-            total = 0
-            while best:
-                v = min(best, key=best.get)
-                total += best.pop(v)
-                used.add(v)
-                for w in best:
-                    if metric[v][w] < best[w]:
-                        best[w] = metric[v][w]
-            return total
+            if pos == start and herbs == target:
+                return steps
 
-        def heuristic(p, mask):
-            remaining = target ^ mask
-            if not remaining:
-                return dist[0][p]
-            connection = min(dist[i+1][p] for i in range(k) if remaining & (1 << i))
-            return connection + mst(remaining)
+            for direction in self.DIRECTIONS:
+                new_pos = pos + direction
 
-        initial = labels[start_id]
-        best = {(start_id, initial): 0}
-        serial = count()
-        heap = [(heuristic(start_id, initial), 0, next(serial), start_id, initial)]
-        expanded = 0
-        while heap:
-            _, g, _, p, mask = heappop(heap)
-            
-            if best.get((p, mask)) != g:
-                continue
-            
-            expanded += 1
-            if p == start_id and mask == target:
-                return g
-            
-            for v in neighbors[p]:
-                newmask = mask | labels[v]
-                state = (v, newmask)
-                ng = g + 1
-                if ng < best.get(state, 10**12):
-                    best[state] = ng
-                    heappush(heap, (ng + heuristic(v, newmask), ng, next(serial), v, newmask))
+                if new_pos not in grid:
+                    continue
+
+                char = grid[new_pos]
+                new_herbs = herbs | {char} if char.isalpha() else herbs
+
+                state = (new_pos, new_herbs)
+
+                if state not in seen:
+                    seen.add(state)
+                    queue.append((new_pos, new_herbs, steps + 1))
+
         return -1
+
+# solution.first: solved but took 25 minutes for part III
+# solution.second: got me a morning, solved in 25 seconds but even I have trouble understanding what I did
+# then when went to study my input for clues and then I saw, the herbs are compartimentalized with a passage in 
+# the bottom:
+#
+#                               START
+#                                 |
+#                                 v
+# +-------------------+ +-------------------+ +-------------------+
+# |                   | |                   | |                   |
+# |    LEFT REGION    | |   MIDDLE REGION   | |   RIGHT REGION    |
+# |                   | |                   | |                   |
+# |   A, B, C, D, E   | |   G, H, I, J, K   | |   N, O, P, Q, R   |
+# |                   | |                   | |                   |
+# |                   | |                   | |                   |
+# |                   | |                   | |                   |
+# |                   | |                   | |                   |
+# |                   | |                   | |                   |
+# |                   | |                   | |                   |
+# |                 E <---> L           X <---> R                 |
+# +-------------------+ +-------------------+ +-------------------+
+#                     ^                     ^
+#                  Passage 1             Passage 2
+#
+# and solves in less than a second!
+    def CollectBigMap(self, input):
+        grid, start = self.Parse(input)
+
+        width = len(input[0])
+        third = width // 3
+
+        # Divide the map into three regions
+        left = {
+            p: c for p, c in grid.items()
+            if p.real < third
+        }
+
+        middle = {
+            p: c for p, c in grid.items()
+            if third <= p.real < 2 * third
+        }
+
+        right = {
+            p: c for p, c in grid.items()
+            if p.real >= 2 * third
+        }
+
+        # Find the connections between the regions
+        left_gate = next(p for p in left if p + 1 in middle)
+        right_gate = next(p for p in right if p - 1 in middle)
+
+        # Mark the passages as mandatory destinations
+        middle[left_gate + 1] = "L"
+        middle[right_gate - 1] = "X"
+
+        # Solve each region independently
+        left_steps = self.CollectHerbs(left, left_gate)
+        middle_steps = self.CollectHerbs(middle, start)
+        right_steps = self.CollectHerbs(right, right_gate)
+
+        # Four additional steps for crossing the passages
+        return left_steps + middle_steps + right_steps + 4
 
     def pt1(self, input):
         self.debug(input)
 
-        return self.Solve(input)
-        
+        grid, start = self.Parse(input)
+
+        return self.CollectHerbs(grid, start)
+    
     def pt2(self, input):
         self.debug(input)
 
-        return self.Solve(input)
+        grid, start = self.Parse(input)
+    
+        return self.CollectHerbs(grid, start)
     
     def pt3(self, input):
         self.debug(input)
-
-        return self.Solve(input)
+    
+        return self.CollectBigMap(input)
     
     def part_1(self):
         start_time = time.time()

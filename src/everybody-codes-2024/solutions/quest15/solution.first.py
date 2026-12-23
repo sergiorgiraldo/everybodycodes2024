@@ -77,21 +77,16 @@ class Solution(InputAsLinesSolution):
         self.debug(input)
 
         grid, start, herbs = self.Parse(input)
-
         return self.CollectHerbs(grid, start, herbs)
-    
     def pt2(self, input):
         self.debug(input)
 
         grid, start, herbs = self.Parse(input)
-    
         return self.CollectHerbs(grid, start, herbs)    
-    
     def pt3(self, input):
         self.debug(input)
 
         grid, start, herbs = self.Parse(input)
-    
         return self.CollectHerbs(grid, start, herbs)    
     
     def part_1(self):

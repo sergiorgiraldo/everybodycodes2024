@@ -1,0 +1,505 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 20</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/20</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 20</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        map = {</span>
+<span>            complex(x, y): c</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, c in enumerate(row)</span>
+<span>            if c != "#"</span>
+<span>        }</span>
+<span></span>
+<span>        start = next(p for p, c in map.items() if c == "S")</span>
+<span></span>
+<span>        return map, start</span>
+<span></span>
+<span>    def GetHighestPoint(self, input):</span>
+<span>        map, start = self.Parse(input)</span>
+<span></span>
+<span>        directions = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        delta = {</span>
+<span>            ".": -1,</span>
+<span>            "-": -2,</span>
+<span>            "+": 1,</span>
+<span>            "S": -1,</span>
+<span>        }</span>
+<span></span>
+<span>        states = {</span>
+<span>            (start, direction): 1000 for direction in directions</span>
+<span>        }  # initial altitude from the puzzle</span>
+<span></span>
+<span>        for _ in range(100):</span>
+<span>            new_state = {}</span>
+<span></span>
+<span>            for (position, direction), altitude in states.items():</span>
+<span>                for candidate in (direction, direction * 1j, direction * -1j):</span>
+<span>                    new_position = position + candidate</span>
+<span></span>
+<span>                    if new_position not in map:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    new_altitude = altitude + delta[map[new_position]]</span>
+<span>                    key = (new_position, candidate)</span>
+<span></span>
+<span>                    new_state[key] = max(</span>
+<span>                        new_state.get(key, float("-inf")), new_altitude</span>
+<span>                    )</span>
+<span></span>
+<span>            states = new_state</span>
+<span></span>
+<span>        return max(states.values())</span>
+<span></span>
+<span>    def VisitCheckpoints(self, input):</span>
+<span>        map, start = self.Parse(input)</span>
+<span></span>
+<span>        directions = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        delta = {</span>
+<span>            ".": -1,</span>
+<span>            "-": -2,</span>
+<span>            "+": 1,</span>
+<span>            "S": -1,</span>
+<span>            "A": -1,</span>
+<span>            "B": -1,</span>
+<span>            "C": -1,</span>
+<span>        }</span>
+<span></span>
+<span>        checkpoints = "ABC"</span>
+<span></span>
+<span>        states = {</span>
+<span>            (start, direction, 0): 10000 for direction in directions</span>
+<span>        }  # initial altitude from the puzzle</span>
+<span></span>
+<span>        time = 0</span>
+<span></span>
+<span>        while states:</span>
+<span>            time += 1</span>
+<span>            new_state = {}</span>
+<span></span>
+<span>            for (position, direction, checkpoint), altitude in states.items():</span>
+<span>                for candidate in (direction, direction * 1j, direction * -1j):</span>
+<span>                    new_position = position + candidate</span>
+<span></span>
+<span>                    if new_position not in map:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    new_altitude = altitude + delta[map[new_position]]</span>
+<span></span>
+<span>                    new_checkpoint = checkpoint</span>
+<span></span>
+<span>                    if checkpoint < 3 and map[new_position] == checkpoints[checkpoint]:</span>
+<span>                        new_checkpoint += 1</span>
+<span></span>
+<span>                    # only check altitude restriction after reaching all checkpoints</span>
+<span>                    if (</span>
+<span>                        new_position == start</span>
+<span>                        and new_checkpoint == 3</span>
+<span>                        and new_altitude >= 10000</span>
+<span>                    ):</span>
+<span>                        return time</span>
+<span></span>
+<span>                    key = (new_position, candidate, new_checkpoint)</span>
+<span></span>
+<span>                    new_state[key] = max(</span>
+<span>                        new_state.get(key, float("-inf")), new_altitude</span>
+<span>                    )</span>
+<span>                else:</span>
+<span>                    continue</span>
+<span></span>
+<span>            else:</span>
+<span>                states = new_state</span>
+<span>                continue</span>
+<span></span>
+<span>    # brute-force</span>
+<span>    def GoSouth_bf(self, input):</span>
+<span>        map, start = self.Parse(input)</span>
+<span></span>
+<span>        altitude = 384400</span>
+<span></span>
+<span>        height = max(int(p.imag) for p in map) + 1</span>
+<span></span>
+<span>        directions = (1, 1j, -1, -1j)</span>
+<span></span>
+<span>        loss = {</span>
+<span>            ".": 1,</span>
+<span>            "-": 2,</span>
+<span>            "+": -1,</span>
+<span>            "S": 1,</span>
+<span>        }</span>
+<span></span>
+<span>        def tile(p):</span>
+<span>            if p.imag < 0:</span>
+<span>                return None</span>
+<span></span>
+<span>            wrapped = complex(p.real, p.imag % height)</span>
+<span>            return map.get(wrapped)</span>
+<span></span>
+<span>        nodes = [(p, d) for p in map for d in directions]</span>
+<span></span>
+<span>        index = {state: i for i, state in enumerate(nodes)}</span>
+<span></span>
+<span>        n = len(nodes)</span>
+<span>        edges = [[] for _ in range(n)]</span>
+<span></span>
+<span>        for u, (p, d) in enumerate(nodes):</span>
+<span>            for nd in (d, d * 1j, d * -1j):</span>
+<span>                np = p + nd</span>
+<span>                char = tile(np)</span>
+<span></span>
+<span>                if char is None:</span>
+<span>                    continue</span>
+<span></span>
+<span>                wrapped = complex(np.real, np.imag % height)</span>
+<span>                v = index[wrapped, nd]</span>
+<span></span>
+<span>                edges[u].append((v, loss[char], int(nd.imag)))</span>
+<span></span>
+<span>        # Calculate potentials to eliminate negative edge costs.</span>
+<span>        potential = [0] * n</span>
+<span></span>
+<span>        for _ in range(n):</span>
+<span>            changed = False</span>
+<span></span>
+<span>            for u in range(n):</span>
+<span>                for v, cost, _ in edges[u]:</span>
+<span>                    if potential[v] > potential[u] + cost:</span>
+<span>                        potential[v] = potential[u] + cost</span>
+<span>                        changed = True</span>
+<span></span>
+<span>            if not changed:</span>
+<span>                break</span>
+<span>        else:</span>
+<span>            raise ValueError("Altitude-gaining cycle detected")</span>
+<span></span>
+<span>        # Separate zero-cost and positive-cost transitions.</span>
+<span>        zero = [[] for _ in range(n)]</span>
+<span>        positive = [[] for _ in range(n)]</span>
+<span>        indegree = [0] * n</span>
+<span>        largest_cost = 0</span>
+<span></span>
+<span>        for u in range(n):</span>
+<span>            for v, cost, dy in edges[u]:</span>
+<span>                adjusted = cost + potential[u] - potential[v]</span>
+<span></span>
+<span>                if adjusted == 0:</span>
+<span>                    zero[u].append((v, dy))</span>
+<span>                    indegree[v] += 1</span>
+<span>                else:</span>
+<span>                    positive[u].append((v, adjusted, dy))</span>
+<span>                    largest_cost = max(largest_cost, adjusted)</span>
+<span></span>
+<span>        # Topological order for zero-cost transitions.</span>
+<span>        queue = deque(u for u in range(n) if indegree[u] == 0)</span>
+<span></span>
+<span>        order = []</span>
+<span></span>
+<span>        while queue:</span>
+<span>            u = queue.popleft()</span>
+<span>            order.append(u)</span>
+<span></span>
+<span>            for v, _ in zero[u]:</span>
+<span>                indegree[v] -= 1</span>
+<span></span>
+<span>                if indegree[v] == 0:</span>
+<span>                    queue.append(v)</span>
+<span></span>
+<span>        if len(order) != n:</span>
+<span>            raise ValueError("Zero-cost cycle requires special handling")</span>
+<span></span>
+<span>        # Initialize dynamic programming.</span>
+<span>        starters = [index[start, d] for d in directions]</span>
+<span></span>
+<span>        base = max(potential[u] for u in starters)</span>
+<span>        absent = -(10**18)</span>
+<span></span>
+<span>        pending = {}</span>
+<span></span>
+<span>        for u in starters:</span>
+<span>            t = base - potential[u]</span>
+<span>            pending.setdefault(t, [absent] * n)[u] = 0</span>
+<span></span>
+<span>        seen = {}</span>
+<span>        t = 0</span>
+<span>        best = -1</span>
+<span>        skipped = False</span>
+<span></span>
+<span>        margin = max(potential) - min(potential) + 3 * largest_cost + 5</span>
+<span></span>
+<span>        while pending:</span>
+<span></span>
+<span>            # Detect repeating DP states and skip cycles.</span>
+<span>            if not skipped and t < altitude - margin:</span>
+<span></span>
+<span>                window = [pending.get(i) for i in range(t, t + largest_cost + 1)]</span>
+<span></span>
+<span>                top = max((max(a) for a in window if a is not None), default=absent)</span>
+<span></span>
+<span>                if top != absent:</span>
+<span>                    signature = tuple(</span>
+<span>                        (</span>
+<span>                            tuple(y - top if y != absent else absent for y in a)</span>
+<span>                            if a is not None</span>
+<span>                            else ()</span>
+<span>                        )</span>
+<span>                        for a in window</span>
+<span>                    )</span>
+<span></span>
+<span>                    if signature in seen:</span>
+<span>                        old_t, old_top = seen[signature]</span>
+<span></span>
+<span>                        period = t - old_t</span>
+<span>                        south_shift = top - old_top</span>
+<span></span>
+<span>                        if (</span>
+<span>                            period > 0</span>
+<span>                            and south_shift >= 0</span>
+<span>                            and south_shift % height == 0</span>
+<span>                        ):</span>
+<span>                            repeats = (altitude - margin - t) // period</span>
+<span></span>
+<span>                            if repeats > 0:</span>
+<span>                                pending = {</span>
+<span>                                    k</span>
+<span>                                    + repeats</span>
+<span>                                    * period: [</span>
+<span>                                        (</span>
+<span>                                            y + repeats * south_shift</span>
+<span>                                            if y != absent</span>
+<span>                                            else absent</span>
+<span>                                        )</span>
+<span>                                        for y in values</span>
+<span>                                    ]</span>
+<span>                                    for k, values in pending.items()</span>
+<span>                                }</span>
+<span></span>
+<span>                                t += repeats * period</span>
+<span>                                skipped = True</span>
+<span>                                continue</span>
+<span></span>
+<span>                    else:</span>
+<span>                        seen[signature] = (t, top)</span>
+<span></span>
+<span>            current = pending.pop(t, None)</span>
+<span></span>
+<span>            if current is not None:</span>
+<span></span>
+<span>                # Process zero-cost transitions.</span>
+<span>                for u in order:</span>
+<span>                    y = current[u]</span>
+<span></span>
+<span>                    if y == absent:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    spent = t - base + potential[u]</span>
+<span></span>
+<span>                    if spent == altitude:</span>
+<span>                        best = max(best, y)</span>
+<span>                        continue</span>
+<span></span>
+<span>                    if spent > altitude:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    for v, dy in zero[u]:</span>
+<span>                        yy = y + dy</span>
+<span></span>
+<span>                        if yy >= 0 and t - base + potential[v] <= altitude:</span>
+<span>                            current[v] = max(current[v], yy)</span>
+<span></span>
+<span>                # Process positive-cost transitions.</span>
+<span>                for u, y in enumerate(current):</span>
+<span>                    if y == absent:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    if t - base + potential[u] >= altitude:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    for v, cost, dy in positive[u]:</span>
+<span>                        yy = y + dy</span>
+<span>                        nt = t + cost</span>
+<span></span>
+<span>                        if yy < 0 or nt - base + potential[v] > altitude:</span>
+<span>                            continue</span>
+<span></span>
+<span>                        target = pending.setdefault(nt, [absent] * n)</span>
+<span></span>
+<span>                        target[v] = max(target[v], yy)</span>
+<span></span>
+<span>            t += 1</span>
+<span></span>
+<span>        return best if best >= 0 else None</span>
+<span></span>
+<span>    # if you check the input, the best route is highlighted, 2 steps to right (*)</span>
+<span>    # then all the way down (O), this (O) repeats until I land</span>
+<span>    """</span>
+<span>    #...........................S**O..............................#</span>
+<span>    #......+.......#.......-...-...O...-.#.#.#.#.........#.+...-..#</span>
+<span>    ##.....................#.......O.............#.......#........#</span>
+<span>    #............#.#...........#.-.O.-.....#.-.....#...#..........#</span>
+<span>    #..............................O..............................#</span>
+<span>    #..-.#.+.......#.#.#...-.#.#...O.#.........-...........+......#</span>
+<span>    #...#.........#.#............##O....#..............#..#.......#</span>
+<span>    #....-.....#.....#...#...#.....O.....#...-.........#.....-.#.-#</span>
+<span>    #..............................O..............................#</span>
+<span>    ##.-...+...#.......-.......-...O...-...............-...+...-..#</span>
+<span>    #..#...............#.....#.....O.#............................#</span>
+<span>    #-...-...-...#...-.......#.....O.........-.......-...-........#</span>
+<span>    """</span>
+<span>    #</span>
+<span>    # for the test input, it is more convoluted, I avoid a minus and get a plus while reaching the right column</span>
+<span>    """</span>
+<span>    #......S...O..#  </span>
+<span>    #-...+.*.-.O.+#</span>
+<span>    #......**..O..#</span>
+<span>    #..+...-*..O..#</span>
+<span>    #.......**.O..#</span>
+<span>    #-...-...*.O.-#</span>
+<span>    #........**O..#</span>
+<span>    #..#...+...O..#    </span>
+<span>    """</span>
+<span></span>
+<span>    def GoSouth(self, input, real_input=False):</span>
+<span>        map, start = self.Parse(input)</span>
+<span>        altitude = 384400</span>
+<span>        height = max(int(p.imag) for p in map) + 1</span>
+<span></span>
+<span>        changes = {</span>
+<span>            ".": -1,</span>
+<span>            "-": -2,</span>
+<span>            "+": 1,</span>
+<span>            "S": -1,</span>
+<span>        }</span>
+<span></span>
+<span>        position = start</span>
+<span></span>
+<span>        if real_input:</span>
+<span>            initial_moves = [1, 1, 1.0]  # Right  # Right  # Right</span>
+<span>        else:</span>
+<span>            initial_moves = [</span>
+<span>                1j,  # Down</span>
+<span>                1j,  # Down</span>
+<span>                1,  # Right</span>
+<span>                1j,  # Down</span>
+<span>                1j,  # Down</span>
+<span>                1,  # Right</span>
+<span>                1j,  # Down</span>
+<span>                1j,  # Down</span>
+<span>                1,  # Right</span>
+<span>                1,  # Right</span>
+<span>            ]</span>
+<span></span>
+<span>        for move in initial_moves:</span>
+<span>            position += move</span>
+<span>            wrapped = complex(position.real, position.imag % height)</span>
+<span>            altitude += changes[map[wrapped]]</span>
+<span></span>
+<span>        while altitude > 0:</span>
+<span>            position += 1j</span>
+<span></span>
+<span>            wrapped = complex(position.real, position.imag % height)</span>
+<span></span>
+<span>            altitude += changes[map[wrapped]]</span>
+<span></span>
+<span>        return int(position.imag)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetHighestPoint(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.VisitCheckpoints(input)</span>
+<span></span>
+<span>    def pt3(self, input, real_input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GoSouth(input, real_input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input, True)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

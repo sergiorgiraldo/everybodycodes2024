@@ -1,0 +1,177 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 18</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/18</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 18</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        H, W = len(input), len(input[0])</span>
+<span></span>
+<span>        channels = {</span>
+<span>            complex(x, y)</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, c in enumerate(row)</span>
+<span>            if c in ".P"</span>
+<span>        }</span>
+<span></span>
+<span>        palms = {</span>
+<span>            complex(x, y)</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, c in enumerate(row)</span>
+<span>            if c == "P"</span>
+<span>        }</span>
+<span></span>
+<span>        starts = {</span>
+<span>            complex(x, y)</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, c in enumerate(row)</span>
+<span>            if c == "." and (x in (0, W - 1) or y in (0, H - 1))</span>
+<span>        }</span>
+<span></span>
+<span>        wells = {</span>
+<span>            complex(x, y)</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, c in enumerate(row)</span>
+<span>            if c == "."</span>
+<span>        }</span>
+<span></span>
+<span>        return channels, palms, starts, wells</span>
+<span></span>
+<span>    def WalkTheFarm(self, starts, channels):</span>
+<span>        directions = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        queue = deque((start, 0) for start in starts)</span>
+<span>        distances = {start: 0 for start in starts}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position, distance = queue.popleft()</span>
+<span></span>
+<span>            for direction in directions:</span>
+<span>                candidate = position + direction</span>
+<span></span>
+<span>                if candidate in channels and candidate not in distances:</span>
+<span>                    distances[candidate] = distance + 1</span>
+<span>                    queue.append((candidate, distance + 1))</span>
+<span></span>
+<span>        return distances</span>
+<span></span>
+<span>    def WaterTrees(self, input):</span>
+<span>        channels, palms, starts, _ = self.Parse(input)</span>
+<span></span>
+<span>        distances = self.WalkTheFarm(starts, channels)</span>
+<span></span>
+<span>        return max(distances[palm] for palm in palms)</span>
+<span></span>
+<span>    # i dont have to go all the channels, i can optimize using the palms as the starting point</span>
+<span>    # the distance from a well to a palm is identical to the distance from that palm to the well :)</span>
+<span>    def DigWell(self, input):</span>
+<span>        channels, palms, _, wells = self.Parse(input)</span>
+<span></span>
+<span>        total = {well: 0 for well in wells}</span>
+<span></span>
+<span>        for palm in palms:</span>
+<span>            distances = self.WalkTheFarm([palm], channels)</span>
+<span></span>
+<span>            for well in wells:</span>
+<span>                total[well] += distances[well]</span>
+<span></span>
+<span>        return min(total.values())</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.WaterTrees(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.WaterTrees(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.DigWell(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

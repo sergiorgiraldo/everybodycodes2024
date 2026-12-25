@@ -40,6 +40,7 @@
 <span></span>
 <span>from ..base.everybodycodes import *</span>
 <span></span>
+<span></span>
 <span>class Solution(InputAsLinesSolution):</span>
 <span>    _year = 2024</span>
 <span>    _quest = 12</span>
@@ -51,11 +52,7 @@
 <span>        blocks = []</span>
 <span>        towers = []</span>
 <span></span>
-<span>        rows = [</span>
-<span>            line</span>
-<span>            for line in input</span>
-<span>            if not line.startswith("=")</span>
-<span>        ]</span>
+<span>        rows = [line for line in input if not line.startswith("=")]</span>
 <span></span>
 <span>        for y, row in enumerate(rows[::-1]):</span>
 <span>            for x, char in enumerate(row):</span>
@@ -72,8 +69,8 @@
 <span>        catapults = [(0, 0), (0, 1), (0, 2)]</span>
 <span>        meteors = []</span>
 <span>        for line in input:</span>
-<span>            x, y = line.split(' ')</span>
-<span>            meteors += [(int(x), int(y))]        </span>
+<span>            x, y = line.split(" ")</span>
+<span>            meteors += [(int(x), int(y))]</span>
 <span></span>
 <span>        return catapults, meteors</span>
 <span></span>
@@ -117,8 +114,10 @@
 <span>        xm, ym = meteor</span>
 <span></span>
 <span>        dx = xm - xc</span>
-<span>        </span>
-<span>        offset = ym - dx - yc # vertical offset between the meteor trajectory and the catapult ascending trajectory.</span>
+<span></span>
+<span>        offset = (</span>
+<span>            ym - dx - yc</span>
+<span>        )  # vertical offset between the meteor trajectory and the catapult ascending trajectory.</span>
 <span></span>
 <span>        best = (-1, float("inf"))</span>
 <span></span>
@@ -169,11 +168,7 @@
 <span>        position = max_position</span>
 <span>        power = offset + position</span>
 <span></span>
-<span>        if (</span>
-<span>            position >= min_position</span>
-<span>            and power >= 1</span>
-<span>            and power <= position <= 2 * power</span>
-<span>        ):</span>
+<span>        if position >= min_position and power >= 1 and power <= position <= 2 * power:</span>
 <span>            check(position, power)</span>
 <span></span>
 <span>        # 3. Descending</span>
@@ -197,7 +192,7 @@
 <span>                check(position, power)</span>
 <span></span>
 <span>        return best</span>
-<span>    </span>
+<span></span>
 <span>    def Shoot(self, input):</span>
 <span>        launchers, blocks, towers = self.Parse(input)</span>
 <span></span>
@@ -238,10 +233,10 @@
 <span></span>
 <span>        for meteor in meteors:</span>
 <span>            powers = [self.GetPowerMeteor(catapult, meteor) for catapult in catapults]</span>
-<span>            total += max(powers, key = lambda pos: (pos[0], -pos[1]))[1]</span>
-<span>        </span>
+<span>            total += max(powers, key=lambda pos: (pos[0], -pos[1]))[1]</span>
+<span></span>
 <span>        return total</span>
-<span>    </span>
+<span></span>
 <span>    def pt1(self, input):</span>
 <span>        self.debug(input)</span>
 <span></span>

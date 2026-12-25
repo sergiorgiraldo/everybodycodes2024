@@ -1,0 +1,205 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 14</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/14</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 14</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    directions = {</span>
+<span>        "U": (0, 1, 0),</span>
+<span>        "D": (0, -1, 0),</span>
+<span>        "R": (1, 0, 0),</span>
+<span>        "L": (-1, 0, 0),</span>
+<span>        "F": (0, 0, 1),</span>
+<span>        "B": (0, 0, -1),</span>
+<span>    }</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        steps = []</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            steps.append([(step[0], int(step[1:])) for step in line.split(",")])</span>
+<span></span>
+<span>        return steps</span>
+<span></span>
+<span>    def GetHeight(self, steps):</span>
+<span>        position = (0, 0, 0)</span>
+<span>        max_height = 0</span>
+<span></span>
+<span>        for direction, segments in steps:</span>
+<span>            delta = self.directions[direction]</span>
+<span></span>
+<span>            position = tuple(p + d * segments for p, d in zip(position, delta))</span>
+<span></span>
+<span>            max_height = max(max_height, position[1])</span>
+<span></span>
+<span>        return max_height</span>
+<span></span>
+<span>    def FillBranches(self, steps, seen):</span>
+<span>        position = (0, 0, 0)</span>
+<span></span>
+<span>        for direction, segments in steps:</span>
+<span>            delta = self.directions[direction]</span>
+<span></span>
+<span>            for _ in range(segments):</span>
+<span>                position = tuple(p + d for p, d in zip(position, delta))</span>
+<span></span>
+<span>                seen.add(position)</span>
+<span></span>
+<span>        return position  # this is only needed for part III</span>
+<span></span>
+<span>    def GetUmbrelaTree(self, input):</span>
+<span>        plans = self.Parse(input)</span>
+<span></span>
+<span>        seen = set()</span>
+<span></span>
+<span>        for steps in plans:</span>
+<span>            self.FillBranches(steps, seen)</span>
+<span></span>
+<span>        return len(seen)</span>
+<span></span>
+<span>    # bfs</span>
+<span>    def FindDistancetoTrunk(self, start, seen):</span>
+<span>        queue = deque([(start, 0)])</span>
+<span>        distances = {start: 0}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position, distance = queue.popleft()</span>
+<span></span>
+<span>            for delta in self.directions.values():</span>
+<span>                neighbor = tuple(p + d for p, d in zip(position, delta))</span>
+<span></span>
+<span>                if neighbor in seen and neighbor not in distances:</span>
+<span>                    distances[neighbor] = distance + 1</span>
+<span>                    queue.append((neighbor, distance + 1))</span>
+<span></span>
+<span>        return distances</span>
+<span></span>
+<span>    def GetMinimumMurkiness(self, input):</span>
+<span>        plans = self.Parse(input)</span>
+<span></span>
+<span>        seen = {(0, 0, 0)}</span>
+<span>        leaves = []</span>
+<span></span>
+<span>        for steps in plans:</span>
+<span>            leaf = self.FillBranches(steps, seen)</span>
+<span>            leaves.append(leaf)</span>
+<span></span>
+<span>        trunk = {</span>
+<span>            position</span>
+<span>            for position in seen</span>
+<span>            if position[0] == 0 and position[2] == 0 and position[1] > 0</span>
+<span>        }</span>
+<span></span>
+<span>        total_distances = {position: 0 for position in trunk}</span>
+<span></span>
+<span>        for leaf in leaves:</span>
+<span>            distances = self.FindDistancetoTrunk(leaf, seen)</span>
+<span></span>
+<span>            for position in trunk:</span>
+<span>                if position in distances:</span>
+<span>                    total_distances[position] += distances[position]</span>
+<span>                else:</span>
+<span>                    total_distances[position] = float("inf")</span>
+<span></span>
+<span>        return min(total_distances.values())</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        steps = self.Parse(input)[0]  # there is only one plan</span>
+<span></span>
+<span>        return self.GetHeight(steps)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetUmbrelaTree(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetMinimumMurkiness(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

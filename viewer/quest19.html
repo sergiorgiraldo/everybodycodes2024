@@ -1,0 +1,236 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 19</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/19</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 19</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, optimize=False):</span>
+<span>        key = input[0]</span>
+<span></span>
+<span>        lines = input[2:]</span>
+<span>        height = len(lines)</span>
+<span>        width = len(lines[0])</span>
+<span></span>
+<span>        if optimize:</span>
+<span>            # Each position initially contains its own index</span>
+<span>            grid = {</span>
+<span>                complex(x, y): y * width + x</span>
+<span>                for y in range(height)</span>
+<span>                for x in range(width)</span>
+<span>            }</span>
+<span>        else:</span>
+<span>            grid = {</span>
+<span>                complex(x, y): char</span>
+<span>                for y, line in enumerate(lines)</span>
+<span>                for x, char in enumerate(line)</span>
+<span>            }</span>
+<span></span>
+<span>        return grid, height, width, key</span>
+<span></span>
+<span>    def Decode(self, input, rounds=1):</span>
+<span>        grid, height, width, key = self.Parse(input)</span>
+<span></span>
+<span>        seen = {}</span>
+<span>        round_number = 0</span>
+<span></span>
+<span>        while round_number < rounds:</span>
+<span>            state = "".join(</span>
+<span>                grid[complex(x, y)] for y in range(height) for x in range(width)</span>
+<span>            )</span>
+<span></span>
+<span>            if state in seen:</span>
+<span>                cycle_length = round_number - seen[state]</span>
+<span>                remaining = rounds - round_number</span>
+<span></span>
+<span>                round_number += (remaining // cycle_length) * cycle_length</span>
+<span></span>
+<span>                if round_number == rounds:</span>
+<span>                    break</span>
+<span>            else:</span>
+<span>                seen[state] = round_number</span>
+<span></span>
+<span>            self.RotateGrid(grid, height, width, key)</span>
+<span></span>
+<span>            round_number += 1</span>
+<span></span>
+<span>        decoded = "".join(</span>
+<span>            grid[complex(x, y)] for y in range(height) for x in range(width)</span>
+<span>        )</span>
+<span></span>
+<span>        start = decoded.index(">")</span>
+<span>        end = decoded.index("<")</span>
+<span>        assert start < end and start // width == end // width, "invalid decoding"</span>
+<span></span>
+<span>        return decoded[start + 1 : end]</span>
+<span></span>
+<span>    # i thought memoization would be enough but it ran for 10 minutes w/out returning :)</span>
+<span>    # so chnaged for this version where i take advantage from the fact that rotations only move the chars</span>
+<span>    # chars are never changed. i calculate where each character moves after one round and</span>
+<span>    # then apply that permutation 1048576000 times</span>
+<span>    def DecodeOptimized(self, input):</span>
+<span>        grid, height, width, key = self.Parse(input, True)</span>
+<span></span>
+<span>        rounds = 1048576000  # magic number from the puzzle</span>
+<span></span>
+<span>        # Apply one round to discover the permutation</span>
+<span>        self.RotateGrid(grid, height, width, key)</span>
+<span></span>
+<span>        # permutation[destination] = source</span>
+<span>        permutation = [grid[complex(x, y)] for y in range(height) for x in range(width)]</span>
+<span></span>
+<span>        # Original characters</span>
+<span>        original = "".join(input[2:])</span>
+<span></span>
+<span>        size = width * height</span>
+<span></span>
+<span>        # Apply permutation cycles</span>
+<span>        result = [""] * size</span>
+<span>        visited = set()</span>
+<span></span>
+<span>        for start in range(size):</span>
+<span>            if start in visited:</span>
+<span>                continue</span>
+<span></span>
+<span>            cycle = []</span>
+<span>            position = start</span>
+<span></span>
+<span>            while position not in visited:</span>
+<span>                visited.add(position)</span>
+<span>                cycle.append(position)</span>
+<span>                position = permutation[position]</span>
+<span></span>
+<span>            length = len(cycle)</span>
+<span>            shift = rounds % length</span>
+<span></span>
+<span>            for i, destination in enumerate(cycle):</span>
+<span>                source = cycle[(i + shift) % length]</span>
+<span>                result[destination] = original[source]</span>
+<span></span>
+<span>        decoded = "".join(result)</span>
+<span></span>
+<span>        start = decoded.index(">")</span>
+<span>        end = decoded.index("<")</span>
+<span>        assert start < end and start // width == end // width, "Invalid decoding"</span>
+<span></span>
+<span>        return decoded[start + 1 : end]</span>
+<span></span>
+<span>    def RotateGrid(self, grid, height, width, key):</span>
+<span>        # Clockwise order, starting at top-left</span>
+<span>        offsets = [-1 - 1j, -1j, 1 - 1j, 1, 1 + 1j, 1j, -1 + 1j, -1]</span>
+<span></span>
+<span>        # Only interior cells are rotation points</span>
+<span>        for y in range(1, height - 1):</span>
+<span>            for x in range(1, width - 1):</span>
+<span>                center = complex(x, y)</span>
+<span></span>
+<span>                # Repeat the key as necessary</span>
+<span>                direction = key[((y - 1) * (width - 2) + (x - 1)) % len(key)]</span>
+<span></span>
+<span>                positions = [center + offset for offset in offsets]</span>
+<span>                chars = [grid[pos] for pos in positions]</span>
+<span></span>
+<span>                if direction == "R":</span>
+<span>                    chars = chars[-1:] + chars[:-1]</span>
+<span>                else:</span>
+<span>                    chars = chars[1:] + chars[:1]</span>
+<span></span>
+<span>                for pos, char in zip(positions, chars):</span>
+<span>                    grid[pos] = char</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Decode(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Decode(input, 100)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.DecodeOptimized(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

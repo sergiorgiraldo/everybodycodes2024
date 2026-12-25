@@ -1,0 +1,166 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 13</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/13</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 13</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        grid = {</span>
+<span>            (i, j): c</span>
+<span>            for i, line in enumerate(input)</span>
+<span>            for j, c in enumerate(line)</span>
+<span>            if c not in "# "</span>
+<span>        }</span>
+<span></span>
+<span>        starts = [k for k, v in grid.items() if v == "S"]</span>
+<span>        end = next(k for k, v in grid.items() if v == "E")</span>
+<span></span>
+<span>        grid = {k: int(v) if v.isnumeric() else 0 for k, v in grid.items()}</span>
+<span></span>
+<span>        return grid, starts, end</span>
+<span></span>
+<span>    def GetAdjacentPoints(self, point):</span>
+<span>        i, j = point</span>
+<span></span>
+<span>        return [(i - 1, j), (i, j - 1), (i, j + 1), (i + 1, j)]</span>
+<span></span>
+<span>    def GetPossiblePositions(self, grid, point):</span>
+<span>        return [</span>
+<span>            candidate</span>
+<span>            for candidate in self.GetAdjacentPoints(point)</span>
+<span>            if candidate in grid</span>
+<span>        ]</span>
+<span></span>
+<span>    def Heuristic(self, a, b):</span>
+<span>        return min(</span>
+<span>            abs(a - b), abs(10 - a + b), abs(10 - b + a)</span>
+<span>        )  # 10 is the number of levels</span>
+<span></span>
+<span>    def ScapeTheMaze(self, input):</span>
+<span>        grid, starts, end = self.Parse(input)</span>
+<span></span>
+<span>        costs = {point: 1_000_000 for point in grid}  # big enough</span>
+<span>        costs[end] = 0</span>
+<span></span>
+<span>        candidates = set(self.GetPossiblePositions(grid, end))</span>
+<span></span>
+<span>        while candidates:</span>
+<span>            new_candidates = set()</span>
+<span></span>
+<span>            for point in candidates:</span>
+<span>                candidates = self.GetPossiblePositions(grid, point)</span>
+<span>                new_cost = min(</span>
+<span>                    [</span>
+<span>                        costs[candidate]</span>
+<span>                        + self.Heuristic(grid[point], grid[candidate])</span>
+<span>                        + 1</span>
+<span>                        for candidate in candidates</span>
+<span>                    ]</span>
+<span>                    or [1_000_000]</span>
+<span>                )</span>
+<span></span>
+<span>                if new_cost < costs[point]:</span>
+<span>                    costs[point] = new_cost</span>
+<span>                    new_candidates.update(candidates)</span>
+<span></span>
+<span>            candidates = new_candidates</span>
+<span></span>
+<span>        return min(costs[start] for start in starts)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ScapeTheMaze(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ScapeTheMaze(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ScapeTheMaze(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

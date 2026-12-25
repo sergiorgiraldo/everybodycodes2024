@@ -1,0 +1,249 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 16</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/16</span>
+<span></span>
+<span>import math</span>
+<span>import time</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 16</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        wheels = [int(x) for x in input[0].split(",")]</span>
+<span>        cat_faces: list[list[str]] = []</span>
+<span>        cat_faces_counter = []</span>
+<span>        for line in input[2:]:</span>
+<span>            faces = [line[i : i + 3] for i in range(0, len(line) - 2, 4)]</span>
+<span>            for i in range(len(faces)):</span>
+<span>                if len(cat_faces) <= i:</span>
+<span>                    cat_faces.append([])</span>
+<span>                    cat_faces_counter.append(0)</span>
+<span></span>
+<span>                if faces[i].strip() != "":</span>
+<span>                    cat_faces[i].append(faces[i])</span>
+<span>                    cat_faces_counter[i] += 1</span>
+<span></span>
+<span>        return wheels, cat_faces, cat_faces_counter</span>
+<span></span>
+<span>    def Spin(self, wheels, cat_faces_counter):</span>
+<span>        rotations = [0 for _ in range(len(wheels))]</span>
+<span></span>
+<span>        for i, rotation in enumerate(wheels):</span>
+<span>            rotations[i] = (rotation * 100) % cat_faces_counter[</span>
+<span>                i</span>
+<span>            ]  # magic number from the puzzle</span>
+<span></span>
+<span>        return rotations</span>
+<span></span>
+<span>    def Get100thFace(self, input):</span>
+<span>        wheels, cat_faces, cat_faces_counter = self.Parse(input)</span>
+<span></span>
+<span>        final_faces = self.Spin(wheels, cat_faces_counter)</span>
+<span></span>
+<span>        res = " ".join([cat_faces[i][final_faces[i]] for i in range(len(cat_faces))])</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    # each wheel has a fixed nb of faces and advances by a fixed nb after every rotation, the machine will repeat the outcome</span>
+<span>    # LCM gives a number of rotations after which every wheel returns to its initial position</span>
+<span>    # total_coins = (coins_per_cycle * cycles) + remainder</span>
+<span>    def GetTotalCoins(self, input):</span>
+<span>        wheels, cat_faces, cat_faces_counter = self.Parse(input)</span>
+<span></span>
+<span>        rotation_amounts = 202_420_242_024  # magic number from the puzzle</span>
+<span></span>
+<span>        lcm = math.lcm(*cat_faces_counter)</span>
+<span>        full_cycles = rotation_amounts // lcm</span>
+<span>        remainder = rotation_amounts % lcm</span>
+<span></span>
+<span>        intermediate_coins = [0]</span>
+<span></span>
+<span>        for i in range(1, lcm + 1):</span>
+<span>            curr_cat_faces = [</span>
+<span>                cat_faces[j][(wheels[j] * i) % cat_faces_counter[j]]</span>
+<span>                for j in range(len(cat_faces))</span>
+<span>            ]</span>
+<span>            current_coins = self.GetCurrentCoins(curr_cat_faces)</span>
+<span>            intermediate_coins.append(intermediate_coins[i - 1] + current_coins)</span>
+<span></span>
+<span>        return intermediate_coins[lcm] * full_cycles + intermediate_coins[remainder]</span>
+<span></span>
+<span>    def GetCurrentCoins(self, cat_faces):</span>
+<span>        symbols = (symbol for face in cat_faces for symbol in (face[0], face[2]))</span>
+<span></span>
+<span>        seen = Counter(symbols)</span>
+<span></span>
+<span>        return sum(max(0, count - 2) for count in seen.values())</span>
+<span></span>
+<span>    def PlayNewMachine(self, input, decider_fn):</span>
+<span>        wheels, cat_faces, cat_faces_counter = self.Parse(input)</span>
+<span></span>
+<span>        rotation_amounts = 256</span>
+<span></span>
+<span>        dp = dict()</span>
+<span>        stack = []</span>
+<span>        stack.append(([0] * len(cat_faces), rotation_amounts))</span>
+<span></span>
+<span>        while stack:</span>
+<span>            indexes, rotation_amount = stack.pop()</span>
+<span>            key = (tuple(indexes), rotation_amount)</span>
+<span>            if key in dp:</span>
+<span>                continue</span>
+<span>            if rotation_amount == 0:</span>
+<span>                dp[key] = 0</span>
+<span>                continue</span>
+<span></span>
+<span>            no_action_indexes = self.RightPull(indexes, wheels, cat_faces_counter)</span>
+<span>            pull_indexes = self.RightPull(</span>
+<span>                self.LeftPull(indexes, cat_faces_counter), wheels, cat_faces_counter</span>
+<span>            )</span>
+<span>            push_indexes = self.RightPull(</span>
+<span>                self.LeftPush(indexes, cat_faces_counter), wheels, cat_faces_counter</span>
+<span>            )</span>
+<span></span>
+<span>            next_keys = [</span>
+<span>                (tuple(no_action_indexes), rotation_amount - 1),</span>
+<span>                (tuple(pull_indexes), rotation_amount - 1),</span>
+<span>                (tuple(push_indexes), rotation_amount - 1),</span>
+<span>            ]</span>
+<span></span>
+<span>            if any(k not in dp for k in next_keys):</span>
+<span>                stack.append((indexes, rotation_amount))</span>
+<span>                for k in next_keys:</span>
+<span>                    if k not in dp:</span>
+<span>                        stack.append(k)</span>
+<span>                continue</span>
+<span></span>
+<span>            no_action_coins = self.GetCurrentCoins(</span>
+<span>                self.GetCatFaces(no_action_indexes, cat_faces)</span>
+<span>            )</span>
+<span>            pull_coins = self.GetCurrentCoins(self.GetCatFaces(pull_indexes, cat_faces))</span>
+<span>            push_coins = self.GetCurrentCoins(self.GetCatFaces(push_indexes, cat_faces))</span>
+<span></span>
+<span>            no_action_continue = (</span>
+<span>                no_action_coins + dp[(tuple(no_action_indexes), rotation_amount - 1)]</span>
+<span>            )</span>
+<span>            pull_continue = pull_coins + dp[(tuple(pull_indexes), rotation_amount - 1)]</span>
+<span>            push_continue = push_coins + dp[(tuple(push_indexes), rotation_amount - 1)]</span>
+<span></span>
+<span>            score = decider_fn(no_action_continue, pull_continue, push_continue)</span>
+<span></span>
+<span>            dp[key] = score</span>
+<span></span>
+<span>        return dp[(tuple([0] * len(cat_faces)), rotation_amounts)]</span>
+<span></span>
+<span>    def RightPull(self, indexes, wheels, cat_faces_counter):</span>
+<span>        return [</span>
+<span>            (indexes[i] + wheels[i]) % cat_faces_counter[i] for i in range(len(indexes))</span>
+<span>        ]</span>
+<span></span>
+<span>    def LeftPull(self, indexes, cat_faces_counter):</span>
+<span>        return [(indexes[i] + 1) % cat_faces_counter[i] for i in range(len(indexes))]</span>
+<span></span>
+<span>    def LeftPush(self, indexes, cat_faces_counter):</span>
+<span>        return [(indexes[i] - 1) % cat_faces_counter[i] for i in range(len(indexes))]</span>
+<span></span>
+<span>    def GetCatFaces(self, indexes, cat_faces):</span>
+<span>        return [cat_faces[i][indexes[i]] for i in range(len(cat_faces))]</span>
+<span></span>
+<span>    def EvaluateNewMachine(self, input):</span>
+<span>        max_score = self.PlayNewMachine(input, max)</span>
+<span>        min_score = self.PlayNewMachine(input, min)</span>
+<span></span>
+<span>        return f"{max_score} {min_score}"</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Get100thFace(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetTotalCoins(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.EvaluateNewMachine(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

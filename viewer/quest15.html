@@ -1,0 +1,219 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 15</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/15</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span>from functools import lru_cache</span>
+<span>from heapq import heappop, heappush</span>
+<span>from itertools import count</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 15</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    DIRECTIONS = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>    # complex numbers are good to parse maps</span>
+<span>    def Parse(self, input):</span>
+<span>        grid = {}</span>
+<span>        start = None</span>
+<span></span>
+<span>        for y, line in enumerate(input):</span>
+<span>            for x, char in enumerate(line):</span>
+<span>                p = complex(x, y)</span>
+<span></span>
+<span>                if char in "#~":</span>
+<span>                    continue</span>
+<span></span>
+<span>                grid[p] = char</span>
+<span></span>
+<span>                if y == 0 and char == ".":</span>
+<span>                    start = p</span>
+<span></span>
+<span>        return grid, start</span>
+<span></span>
+<span>    def CollectHerbs(self, grid, start):</span>
+<span>        target = frozenset(c for c in grid.values() if c.isalpha())</span>
+<span></span>
+<span>        collected = frozenset()</span>
+<span>        if grid[start].isalpha():</span>
+<span>            collected = frozenset([grid[start]])</span>
+<span></span>
+<span>        queue = deque([(start, collected, 0)])</span>
+<span>        seen = {(start, collected)}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            pos, herbs, steps = queue.popleft()</span>
+<span></span>
+<span>            if pos == start and herbs == target:</span>
+<span>                return steps</span>
+<span></span>
+<span>            for direction in self.DIRECTIONS:</span>
+<span>                new_pos = pos + direction</span>
+<span></span>
+<span>                if new_pos not in grid:</span>
+<span>                    continue</span>
+<span></span>
+<span>                char = grid[new_pos]</span>
+<span>                new_herbs = herbs | {char} if char.isalpha() else herbs</span>
+<span></span>
+<span>                state = (new_pos, new_herbs)</span>
+<span></span>
+<span>                if state not in seen:</span>
+<span>                    seen.add(state)</span>
+<span>                    queue.append((new_pos, new_herbs, steps + 1))</span>
+<span></span>
+<span>        return -1</span>
+<span></span>
+<span>    # solution.first: solved but took 25 minutes for part III</span>
+<span>    # solution.second: got me a morning, solved in 25 seconds but even I have trouble understanding what I did</span>
+<span>    # then when went to study my input for clues and then I saw, the herbs are compartimentalized with a passage in</span>
+<span>    # the bottom:</span>
+<span>    #</span>
+<span>    #                               START</span>
+<span>    #                                 |</span>
+<span>    #                                 v</span>
+<span>    # +-------------------+ +-------------------+ +-------------------+</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |    LEFT REGION    | |   MIDDLE REGION   | |   RIGHT REGION    |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |   A, B, C, D, E   | |   G, H, I, J, K   | |   N, O, P, Q, R   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                   | |                   | |                   |</span>
+<span>    # |                 E <---> L           X <---> R                 |</span>
+<span>    # +-------------------+ +-------------------+ +-------------------+</span>
+<span>    #                     ^                     ^</span>
+<span>    #                  Passage 1             Passage 2</span>
+<span>    #</span>
+<span>    # and solves in less than a second!</span>
+<span>    def CollectBigMap(self, input):</span>
+<span>        grid, start = self.Parse(input)</span>
+<span></span>
+<span>        width = len(input[0])</span>
+<span>        third = width // 3</span>
+<span></span>
+<span>        # Divide the map into three regions</span>
+<span>        left = {p: c for p, c in grid.items() if p.real < third}</span>
+<span></span>
+<span>        middle = {p: c for p, c in grid.items() if third <= p.real < 2 * third}</span>
+<span></span>
+<span>        right = {p: c for p, c in grid.items() if p.real >= 2 * third}</span>
+<span></span>
+<span>        # Find the connections between the regions</span>
+<span>        left_gate = next(p for p in left if p + 1 in middle)</span>
+<span>        right_gate = next(p for p in right if p - 1 in middle)</span>
+<span></span>
+<span>        # Mark the passages as mandatory destinations</span>
+<span>        middle[left_gate + 1] = "L"</span>
+<span>        middle[right_gate - 1] = "X"</span>
+<span></span>
+<span>        # Solve each region independently</span>
+<span>        left_steps = self.CollectHerbs(left, left_gate)</span>
+<span>        middle_steps = self.CollectHerbs(middle, start)</span>
+<span>        right_steps = self.CollectHerbs(right, right_gate)</span>
+<span></span>
+<span>        # Four additional steps for crossing the passages</span>
+<span>        return left_steps + middle_steps + right_steps + 4</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        grid, start = self.Parse(input)</span>
+<span></span>
+<span>        return self.CollectHerbs(grid, start)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        grid, start = self.Parse(input)</span>
+<span></span>
+<span>        return self.CollectHerbs(grid, start)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CollectBigMap(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

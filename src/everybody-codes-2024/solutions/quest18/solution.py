@@ -5,6 +5,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 18
@@ -33,7 +34,7 @@ class Solution(InputAsLinesSolution):
             for y, row in enumerate(input)
             for x, c in enumerate(row)
             if c == "." and (x in (0, W - 1) or y in (0, H - 1))
-        }        
+        }
 
         wells = {
             complex(x, y)

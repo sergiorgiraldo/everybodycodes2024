@@ -2,11 +2,12 @@
 
 import time
 from collections import deque
-from heapq import heappush, heappop
 from functools import lru_cache
+from heapq import heappop, heappush
 from itertools import count
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -16,7 +17,7 @@ class Solution(InputAsLinesSolution):
 
     DIRECTIONS = (1, -1, 1j, -1j)
 
-    #complex numbers are good to parse maps
+    # complex numbers are good to parse maps
     def Parse(self, input):
         grid = {}
         start = None
@@ -24,13 +25,13 @@ class Solution(InputAsLinesSolution):
         for y, line in enumerate(input):
             for x, char in enumerate(line):
                 p = complex(x, y)
-                
-                if char in '#~':
+
+                if char in "#~":
                     continue
 
                 grid[p] = char
-                
-                if y == 0 and char == '.':
+
+                if y == 0 and char == ".":
                     start = p
 
         return grid, start
@@ -68,31 +69,31 @@ class Solution(InputAsLinesSolution):
 
         return -1
 
-# solution.first: solved but took 25 minutes for part III
-# solution.second: got me a morning, solved in 25 seconds but even I have trouble understanding what I did
-# then when went to study my input for clues and then I saw, the herbs are compartimentalized with a passage in 
-# the bottom:
-#
-#                               START
-#                                 |
-#                                 v
-# +-------------------+ +-------------------+ +-------------------+
-# |                   | |                   | |                   |
-# |    LEFT REGION    | |   MIDDLE REGION   | |   RIGHT REGION    |
-# |                   | |                   | |                   |
-# |   A, B, C, D, E   | |   G, H, I, J, K   | |   N, O, P, Q, R   |
-# |                   | |                   | |                   |
-# |                   | |                   | |                   |
-# |                   | |                   | |                   |
-# |                   | |                   | |                   |
-# |                   | |                   | |                   |
-# |                   | |                   | |                   |
-# |                 E <---> L           X <---> R                 |
-# +-------------------+ +-------------------+ +-------------------+
-#                     ^                     ^
-#                  Passage 1             Passage 2
-#
-# and solves in less than a second!
+    # solution.first: solved but took 25 minutes for part III
+    # solution.second: got me a morning, solved in 25 seconds but even I have trouble understanding what I did
+    # then when went to study my input for clues and then I saw, the herbs are compartimentalized with a passage in
+    # the bottom:
+    #
+    #                               START
+    #                                 |
+    #                                 v
+    # +-------------------+ +-------------------+ +-------------------+
+    # |                   | |                   | |                   |
+    # |    LEFT REGION    | |   MIDDLE REGION   | |   RIGHT REGION    |
+    # |                   | |                   | |                   |
+    # |   A, B, C, D, E   | |   G, H, I, J, K   | |   N, O, P, Q, R   |
+    # |                   | |                   | |                   |
+    # |                   | |                   | |                   |
+    # |                   | |                   | |                   |
+    # |                   | |                   | |                   |
+    # |                   | |                   | |                   |
+    # |                   | |                   | |                   |
+    # |                 E <---> L           X <---> R                 |
+    # +-------------------+ +-------------------+ +-------------------+
+    #                     ^                     ^
+    #                  Passage 1             Passage 2
+    #
+    # and solves in less than a second!
     def CollectBigMap(self, input):
         grid, start = self.Parse(input)
 
@@ -100,20 +101,11 @@ class Solution(InputAsLinesSolution):
         third = width // 3
 
         # Divide the map into three regions
-        left = {
-            p: c for p, c in grid.items()
-            if p.real < third
-        }
+        left = {p: c for p, c in grid.items() if p.real < third}
 
-        middle = {
-            p: c for p, c in grid.items()
-            if third <= p.real < 2 * third
-        }
+        middle = {p: c for p, c in grid.items() if third <= p.real < 2 * third}
 
-        right = {
-            p: c for p, c in grid.items()
-            if p.real >= 2 * third
-        }
+        right = {p: c for p, c in grid.items() if p.real >= 2 * third}
 
         # Find the connections between the regions
         left_gate = next(p for p in left if p + 1 in middle)
@@ -137,19 +129,19 @@ class Solution(InputAsLinesSolution):
         grid, start = self.Parse(input)
 
         return self.CollectHerbs(grid, start)
-    
+
     def pt2(self, input):
         self.debug(input)
 
         grid, start = self.Parse(input)
-    
+
         return self.CollectHerbs(grid, start)
-    
+
     def pt3(self, input):
         self.debug(input)
-    
+
         return self.CollectBigMap(input)
-    
+
     def part_1(self):
         start_time = time.time()
 

@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 12
@@ -15,11 +16,7 @@ class Solution(InputAsLinesSolution):
         blocks = []
         towers = []
 
-        rows = [
-            line
-            for line in input
-            if not line.startswith("=")
-        ]
+        rows = [line for line in input if not line.startswith("=")]
 
         for y, row in enumerate(rows[::-1]):
             for x, char in enumerate(row):
@@ -36,8 +33,8 @@ class Solution(InputAsLinesSolution):
         catapults = [(0, 0), (0, 1), (0, 2)]
         meteors = []
         for line in input:
-            x, y = line.split(' ')
-            meteors += [(int(x), int(y))]        
+            x, y = line.split(" ")
+            meteors += [(int(x), int(y))]
 
         return catapults, meteors
 
@@ -81,8 +78,10 @@ class Solution(InputAsLinesSolution):
         xm, ym = meteor
 
         dx = xm - xc
-        
-        offset = ym - dx - yc # vertical offset between the meteor trajectory and the catapult ascending trajectory.
+
+        offset = (
+            ym - dx - yc
+        )  # vertical offset between the meteor trajectory and the catapult ascending trajectory.
 
         best = (-1, float("inf"))
 
@@ -133,11 +132,7 @@ class Solution(InputAsLinesSolution):
         position = max_position
         power = offset + position
 
-        if (
-            position >= min_position
-            and power >= 1
-            and power <= position <= 2 * power
-        ):
+        if position >= min_position and power >= 1 and power <= position <= 2 * power:
             check(position, power)
 
         # 3. Descending
@@ -161,7 +156,7 @@ class Solution(InputAsLinesSolution):
                 check(position, power)
 
         return best
-    
+
     def Shoot(self, input):
         launchers, blocks, towers = self.Parse(input)
 
@@ -202,10 +197,10 @@ class Solution(InputAsLinesSolution):
 
         for meteor in meteors:
             powers = [self.GetPowerMeteor(catapult, meteor) for catapult in catapults]
-            total += max(powers, key = lambda pos: (pos[0], -pos[1]))[1]
-        
+            total += max(powers, key=lambda pos: (pos[0], -pos[1]))[1]
+
         return total
-    
+
     def pt1(self, input):
         self.debug(input)
 

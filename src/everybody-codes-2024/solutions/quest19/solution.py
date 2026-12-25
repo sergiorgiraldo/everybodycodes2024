@@ -4,20 +4,21 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 19
 
     _is_debugging = False
 
-    def Parse(self, input, optimize = False):
+    def Parse(self, input, optimize=False):
         key = input[0]
 
         lines = input[2:]
         height = len(lines)
         width = len(lines[0])
 
-        if optimize: 
+        if optimize:
             # Each position initially contains its own index
             grid = {
                 complex(x, y): y * width + x
@@ -33,7 +34,7 @@ class Solution(InputAsLinesSolution):
 
         return grid, height, width, key
 
-    def Decode(self, input, rounds = 1):
+    def Decode(self, input, rounds=1):
         grid, height, width, key = self.Parse(input)
 
         seen = {}
@@ -41,9 +42,7 @@ class Solution(InputAsLinesSolution):
 
         while round_number < rounds:
             state = "".join(
-                grid[complex(x, y)]
-                for y in range(height)
-                for x in range(width)
+                grid[complex(x, y)] for y in range(height) for x in range(width)
             )
 
             if state in seen:
@@ -62,35 +61,29 @@ class Solution(InputAsLinesSolution):
             round_number += 1
 
         decoded = "".join(
-            grid[complex(x, y)]
-            for y in range(height)
-            for x in range(width)
+            grid[complex(x, y)] for y in range(height) for x in range(width)
         )
 
         start = decoded.index(">")
         end = decoded.index("<")
         assert start < end and start // width == end // width, "invalid decoding"
 
-        return decoded[start + 1:end]
+        return decoded[start + 1 : end]
 
-    # i thought memoization would be enough but it ran for 10 minutes w/out returning :) 
+    # i thought memoization would be enough but it ran for 10 minutes w/out returning :)
     # so chnaged for this version where i take advantage from the fact that rotations only move the chars
-    # chars are never changed. i calculate where each character moves after one round and 
+    # chars are never changed. i calculate where each character moves after one round and
     # then apply that permutation 1048576000 times
     def DecodeOptimized(self, input):
         grid, height, width, key = self.Parse(input, True)
 
-        rounds = 1048576000 #magic number from the puzzle
+        rounds = 1048576000  # magic number from the puzzle
 
         # Apply one round to discover the permutation
         self.RotateGrid(grid, height, width, key)
 
         # permutation[destination] = source
-        permutation = [
-            grid[complex(x, y)]
-            for y in range(height)
-            for x in range(width)
-        ]
+        permutation = [grid[complex(x, y)] for y in range(height) for x in range(width)]
 
         # Original characters
         original = "".join(input[2:])
@@ -126,11 +119,11 @@ class Solution(InputAsLinesSolution):
         end = decoded.index("<")
         assert start < end and start // width == end // width, "Invalid decoding"
 
-        return decoded[start + 1:end]
+        return decoded[start + 1 : end]
 
     def RotateGrid(self, grid, height, width, key):
         # Clockwise order, starting at top-left
-        offsets = [-1-1j, -1j, 1-1j, 1, 1+1j, 1j, -1+1j, -1]
+        offsets = [-1 - 1j, -1j, 1 - 1j, 1, 1 + 1j, 1j, -1 + 1j, -1]
 
         # Only interior cells are rotation points
         for y in range(1, height - 1):

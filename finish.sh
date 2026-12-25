@@ -30,18 +30,18 @@ echo "###########################"
 
 ./black.sh
 
-# echo "###########################"
-# echo "Python - requirements.txt"
-# echo "###########################"
+echo "###########################"
+echo "Python - requirements.txt"
+echo "###########################"
 
-# uv pip freeze > requirements.txt
+uv pip freeze > requirements.txt
 
-# git add --all . 
+git add --all . 
 
-# git commit -S -m 'feat!: EC 2024 completed.'
+git commit -S -m 'feat!: EC 2024 completed.'
 
-# git push -u origin HEAD
+git push -u origin HEAD
 
-# echo "###########################"
-# echo "Final version generated."
-# echo "###########################"
+echo "###########################"
+echo "Final version generated."
+echo "###########################"

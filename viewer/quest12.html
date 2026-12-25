@@ -1,0 +1,298 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 12</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/12</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 12</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        launchers = {}</span>
+<span>        blocks = []</span>
+<span>        towers = []</span>
+<span></span>
+<span>        rows = [</span>
+<span>            line</span>
+<span>            for line in input</span>
+<span>            if not line.startswith("=")</span>
+<span>        ]</span>
+<span></span>
+<span>        for y, row in enumerate(rows[::-1]):</span>
+<span>            for x, char in enumerate(row):</span>
+<span>                if char in "ABC":</span>
+<span>                    launchers[char] = (x, y)</span>
+<span>                elif char == "T":</span>
+<span>                    blocks.append((x, y))</span>
+<span>                elif char == "H":</span>
+<span>                    towers.append((x, y))</span>
+<span></span>
+<span>        return launchers, blocks, towers</span>
+<span></span>
+<span>    def ParseMeteors(self, input):</span>
+<span>        catapults = [(0, 0), (0, 1), (0, 2)]</span>
+<span>        meteors = []</span>
+<span>        for line in input:</span>
+<span>            x, y = line.split(' ')</span>
+<span>            meteors += [(int(x), int(y))]        </span>
+<span></span>
+<span>        return catapults, meteors</span>
+<span></span>
+<span>    # The projectile travels in three stages:</span>
+<span>    #</span>
+<span>    # Diagonally upward for P steps.</span>
+<span>    # Horizontally for P steps.</span>
+<span>    # Diagonally downward until it reaches the ground (P + height difference).</span>
+<span>    #</span>
+<span>    # For a projectile launched from (Xl, Yl), the descending trajectory to reach (Xt, Yt) satisfies:</span>
+<span>    #</span>
+<span>    # Xt = Xl + 3P + Yl - Yt => P = (Xt - Xl - Yl + Yt) / 3</span>
+<span>    # This must be an integer division greater than zero</span>
+<span>    def GetPower(self, launcher, target):</span>
+<span>        xl, yl = launcher</span>
+<span>        xt, yt = target</span>
+<span></span>
+<span>        numerator = xt - xl - yl + yt</span>
+<span></span>
+<span>        if numerator % 3 != 0:</span>
+<span>            return None</span>
+<span></span>
+<span>        power = numerator // 3</span>
+<span></span>
+<span>        if power <= 0:</span>
+<span>            return None</span>
+<span></span>
+<span>        # Target must be on the descending trajectory</span>
+<span>        if xt < xl + 2 * power:</span>
+<span>            return None</span>
+<span></span>
+<span>        return power</span>
+<span></span>
+<span>    # difference from parts 1/2 and 3, is that in 1/2 i alawys hit when descendind, now i can hit from other trajectories</span>
+<span>    # At collision, the meteor and projectile share the same position s, giving</span>
+<span>    # delay = dx - 2*s and altitude = ym - dx + s, where s is the projectile elapsed time.</span>
+<span>    # For each trajectory phase (ascending, horizontal, descending), solve for the maximum</span>
+<span>    # valid s and integer power, prioritizing the highest altitude and then the lowest ranking.</span>
+<span>    def GetPowerMeteor(self, catapult, meteor):</span>
+<span>        xc, yc = catapult</span>
+<span>        xm, ym = meteor</span>
+<span></span>
+<span>        dx = xm - xc</span>
+<span>        </span>
+<span>        offset = ym - dx - yc # vertical offset between the meteor trajectory and the catapult ascending trajectory.</span>
+<span></span>
+<span>        best = (-1, float("inf"))</span>
+<span></span>
+<span>        def check(position, power):</span>
+<span>            nonlocal best</span>
+<span></span>
+<span>            if position < 0 or power < 1:</span>
+<span>                return</span>
+<span></span>
+<span>            delay = dx - 2 * position</span>
+<span></span>
+<span>            if delay < 0:</span>
+<span>                return</span>
+<span></span>
+<span>            altitude = ym - dx + position</span>
+<span></span>
+<span>            if altitude < 0:</span>
+<span>                return</span>
+<span></span>
+<span>            ranking = power * (yc + 1)</span>
+<span></span>
+<span>            candidate = (altitude, ranking)</span>
+<span></span>
+<span>            if (candidate[0], -candidate[1]) > (best[0], -best[1]):</span>
+<span>                best = candidate</span>
+<span></span>
+<span>        max_position = dx // 2</span>
+<span>        min_position = max(0, dx - ym)</span>
+<span></span>
+<span>        # 1. Ascending</span>
+<span>        # Projectile: y = ys + s</span>
+<span>        # Meteor:     y = ym - dx + s</span>
+<span>        # Therefore:  k = 0</span>
+<span></span>
+<span>        if offset == 0 and max_position >= min_position:</span>
+<span>            position = max_position</span>
+<span>            power = max(1, position)</span>
+<span></span>
+<span>            check(position, power)</span>
+<span></span>
+<span>        # 2. Horizontal</span>
+<span>        # Projectile: y = ys + p</span>
+<span>        # Therefore:  p = k + s</span>
+<span>        #</span>
+<span>        # Horizontal phase requires:</span>
+<span>        # p <= s <= 2p</span>
+<span></span>
+<span>        position = max_position</span>
+<span>        power = offset + position</span>
+<span></span>
+<span>        if (</span>
+<span>            position >= min_position</span>
+<span>            and power >= 1</span>
+<span>            and power <= position <= 2 * power</span>
+<span>        ):</span>
+<span>            check(position, power)</span>
+<span></span>
+<span>        # 3. Descending</span>
+<span>        # Projectile: y = ys + 3p - s</span>
+<span>        # Therefore:  3p = k + 2s</span>
+<span>        #</span>
+<span>        # Descending phase requires:</span>
+<span>        # s >= 2p</span>
+<span>        # Therefore: s <= -2k</span>
+<span></span>
+<span>        position = min(max_position, -2 * offset)</span>
+<span></span>
+<span>        # Find largest s satisfying, 3 because the projectiles have 3 steps, up, linear, down</span>
+<span>        # (k + 2s) % 3 == 0</span>
+<span>        position -= (position - offset) % 3</span>
+<span></span>
+<span>        if position >= min_position:</span>
+<span>            power = (offset + 2 * position) // 3</span>
+<span></span>
+<span>            if power >= 1 and position >= 2 * power:</span>
+<span>                check(position, power)</span>
+<span></span>
+<span>        return best</span>
+<span>    </span>
+<span>    def Shoot(self, input):</span>
+<span>        launchers, blocks, towers = self.Parse(input)</span>
+<span></span>
+<span>        total = 0</span>
+<span></span>
+<span>        total += self.ChooseShot(launchers, blocks, 1)</span>
+<span>        total += self.ChooseShot(launchers, towers, 2)</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def ChooseShot(self, launchers, targets, shots_needed):</span>
+<span>        total = 0</span>
+<span></span>
+<span>        for target in targets:</span>
+<span>            possible_shots = []</span>
+<span></span>
+<span>            for catapult, position in launchers.items():</span>
+<span>                power = self.GetPower(position, target)</span>
+<span></span>
+<span>                if power is not None:</span>
+<span>                    ranking = ("ABC".index(catapult) + 1) * power</span>
+<span>                    possible_shots.append((ranking, catapult, power))</span>
+<span></span>
+<span>            if not possible_shots:</span>
+<span>                raise ValueError(f"No valid shot for target {target}")</span>
+<span></span>
+<span>            # Choose the shot with the lowest ranking</span>
+<span>            ranking, catapult, power = min(possible_shots)</span>
+<span></span>
+<span>            total += ranking * shots_needed</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def Defend(self, input):</span>
+<span>        catapults, meteors = self.ParseMeteors(input)</span>
+<span></span>
+<span>        total = 0</span>
+<span></span>
+<span>        for meteor in meteors:</span>
+<span>            powers = [self.GetPowerMeteor(catapult, meteor) for catapult in catapults]</span>
+<span>            total += max(powers, key = lambda pos: (pos[0], -pos[1]))[1]</span>
+<span>        </span>
+<span>        return total</span>
+<span>    </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Shoot(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Shoot(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Defend(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

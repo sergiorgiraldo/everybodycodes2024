@@ -1,0 +1,154 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 11</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2024/quests/11</span>
+<span></span>
+<span>import time</span>
+<span>from functools import cache</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2024</span>
+<span>    _quest = 11</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        conversion = dict()</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            termite, replacements = line.split(":")</span>
+<span>            conversion[termite] = replacements.split(",")</span>
+<span></span>
+<span>        return conversion</span>
+<span></span>
+<span>    def CheckPopulations(self, input):</span>
+<span>        conversion = self.Parse(input)</span>
+<span>        </span>
+<span>        max_termites = float("-inf")</span>
+<span>        min_termites = float("inf")</span>
+<span></span>
+<span>        for state in conversion.keys():            </span>
+<span>            population = self.CountTermites(conversion, state, 20)</span>
+<span>            max_termites = max(max_termites, population) </span>
+<span>            min_termites = min(min_termites, population) </span>
+<span></span>
+<span>        return max_termites - min_termites</span>
+<span></span>
+<span>    def CountTermites(self, input, initial, rounds):</span>
+<span>        if isinstance(input, dict):</span>
+<span>            conversion = input</span>
+<span>        else:</span>
+<span>            conversion = self.Parse(input)</span>
+<span></span>
+<span>        @cache</span>
+<span>        def count(termite, rounds):</span>
+<span>            if rounds == 0:</span>
+<span>                return 1</span>
+<span></span>
+<span>            return sum(</span>
+<span>                count(next_termite, rounds - 1)</span>
+<span>                for next_termite in conversion[termite]</span>
+<span>            )</span>
+<span></span>
+<span>        return count(initial, rounds)</span>
+<span></span>
+<span>    #used this for part I and II, then for part III, there are too many iterations</span>
+<span>    # def CountTermites(self, input, initial, rounds):</span>
+<span>    #     conversion = self.Parse(input)</span>
+<span>    #</span>
+<span>    #     state = [initial]</span>
+<span>    #</span>
+<span>    #     for _ in range (0,rounds):</span>
+<span>    #         state = [termite for termites in state for termite in conversion[termites]]</span>
+<span>    #    </span>
+<span>    #    return state</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CountTermites(input, "A", 4)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CountTermites(input, "Z", 10)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CheckPopulations(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

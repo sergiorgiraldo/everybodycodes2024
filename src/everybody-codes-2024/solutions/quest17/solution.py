@@ -1,11 +1,13 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/17
 
 import time
-import networkx as nx
 from itertools import combinations
 from math import prod
 
+import networkx as nx
+
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -23,17 +25,17 @@ class Solution(InputAsLinesSolution):
             if char == "*"
         ]
 
-    #graphs and trees are networkx specialty
-    def BuildConstellation(self, input, brilliant = False):
+    # graphs and trees are networkx specialty
+    def BuildConstellation(self, input, brilliant=False):
         stars = self.Parse(input)
 
         G = nx.Graph()
         G.add_nodes_from(stars)
 
         for (x1, y1), (x2, y2) in combinations(stars, 2):
-            distance = abs(x1 - x2) + abs(y1 - y2) #manhattan distance
+            distance = abs(x1 - x2) + abs(y1 - y2)  # manhattan distance
 
-            if brilliant and distance >= 6: #magic number from the puzzle
+            if brilliant and distance >= 6:  # magic number from the puzzle
                 continue
 
             G.add_edge((x1, y1), (x2, y2), weight=distance)
@@ -48,7 +50,9 @@ class Solution(InputAsLinesSolution):
                 size = len(component) + tree.size(weight="weight")
                 sizes.append(size)
 
-            return int(prod(sorted(sizes, reverse=True)[:3])) #magic number from the puzzle
+            return int(
+                prod(sorted(sizes, reverse=True)[:3])
+            )  # magic number from the puzzle
         else:
             tree = nx.minimum_spanning_tree(G)
 

@@ -3,6 +3,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 15
@@ -38,10 +39,7 @@ class Solution(InputAsLinesSolution):
         if start is None or start not in grid:
             return -1
 
-        herb_bits = {
-            herb: 1 << i
-            for i, herb in enumerate(sorted(herbs))
-        }
+        herb_bits = {herb: 1 << i for i, herb in enumerate(sorted(herbs))}
 
         target = (1 << len(herbs)) - 1
         initial = herb_bits.get(grid[start], 0)
@@ -61,9 +59,7 @@ class Solution(InputAsLinesSolution):
                 if neighbor not in grid:
                     continue
 
-                new_collected = (
-                    collected | herb_bits.get(grid[neighbor], 0)
-                )
+                new_collected = collected | herb_bits.get(grid[neighbor], 0)
 
                 state = (neighbor, new_collected)
 
@@ -77,19 +73,19 @@ class Solution(InputAsLinesSolution):
 
     def pt1(self, input):
         self.debug(input)
-        
+
         return self.CollectHerbs(input)
-    
+
     def pt2(self, input):
         self.debug(input)
-        
-        return self.CollectHerbs(input)    
-    
+
+        return self.CollectHerbs(input)
+
     def pt3(self, input):
         self.debug(input)
 
-        return self.CollectHerbs(input)    
-    
+        return self.CollectHerbs(input)
+
     def part_1(self):
         start_time = time.time()
 

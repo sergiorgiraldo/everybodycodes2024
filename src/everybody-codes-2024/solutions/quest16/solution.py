@@ -1,10 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2024/quests/16
 
-import time
 import math
+import time
 from collections import Counter
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2024
@@ -17,7 +18,7 @@ class Solution(InputAsLinesSolution):
         cat_faces: list[list[str]] = []
         cat_faces_counter = []
         for line in input[2:]:
-            faces = [line[i:i + 3] for i in range(0, len(line) - 2, 4)]
+            faces = [line[i : i + 3] for i in range(0, len(line) - 2, 4)]
             for i in range(len(faces)):
                 if len(cat_faces) <= i:
                     cat_faces.append([])
@@ -33,15 +34,17 @@ class Solution(InputAsLinesSolution):
         rotations = [0 for _ in range(len(wheels))]
 
         for i, rotation in enumerate(wheels):
-            rotations[i] = (rotation * 100) % cat_faces_counter[i] #magic number from the puzzle
-        
+            rotations[i] = (rotation * 100) % cat_faces_counter[
+                i
+            ]  # magic number from the puzzle
+
         return rotations
 
     def Get100thFace(self, input):
         wheels, cat_faces, cat_faces_counter = self.Parse(input)
 
         final_faces = self.Spin(wheels, cat_faces_counter)
-        
+
         res = " ".join([cat_faces[i][final_faces[i]] for i in range(len(cat_faces))])
 
         return res
@@ -52,36 +55,39 @@ class Solution(InputAsLinesSolution):
     def GetTotalCoins(self, input):
         wheels, cat_faces, cat_faces_counter = self.Parse(input)
 
-        rotation_amounts = 202_420_242_024 # magic number from the puzzle
+        rotation_amounts = 202_420_242_024  # magic number from the puzzle
 
         lcm = math.lcm(*cat_faces_counter)
         full_cycles = rotation_amounts // lcm
         remainder = rotation_amounts % lcm
-        
+
         intermediate_coins = [0]
 
         for i in range(1, lcm + 1):
-            curr_cat_faces = [cat_faces[j][(wheels[j] * i) % cat_faces_counter[j]] for j in range(len(cat_faces))]
+            curr_cat_faces = [
+                cat_faces[j][(wheels[j] * i) % cat_faces_counter[j]]
+                for j in range(len(cat_faces))
+            ]
             current_coins = self.GetCurrentCoins(curr_cat_faces)
             intermediate_coins.append(intermediate_coins[i - 1] + current_coins)
 
         return intermediate_coins[lcm] * full_cycles + intermediate_coins[remainder]
-        
+
     def GetCurrentCoins(self, cat_faces):
         symbols = (symbol for face in cat_faces for symbol in (face[0], face[2]))
-        
+
         seen = Counter(symbols)
 
         return sum(max(0, count - 2) for count in seen.values())
 
     def PlayNewMachine(self, input, decider_fn):
         wheels, cat_faces, cat_faces_counter = self.Parse(input)
-        
+
         rotation_amounts = 256
 
         dp = dict()
         stack = []
-        stack.append(( [0]*len(cat_faces), rotation_amounts))
+        stack.append(([0] * len(cat_faces), rotation_amounts))
 
         while stack:
             indexes, rotation_amount = stack.pop()
@@ -91,17 +97,21 @@ class Solution(InputAsLinesSolution):
             if rotation_amount == 0:
                 dp[key] = 0
                 continue
-            
+
             no_action_indexes = self.RightPull(indexes, wheels, cat_faces_counter)
-            pull_indexes = self.RightPull(self.LeftPull(indexes, cat_faces_counter), wheels, cat_faces_counter)
-            push_indexes = self.RightPull(self.LeftPush(indexes, cat_faces_counter), wheels, cat_faces_counter)
-            
+            pull_indexes = self.RightPull(
+                self.LeftPull(indexes, cat_faces_counter), wheels, cat_faces_counter
+            )
+            push_indexes = self.RightPull(
+                self.LeftPush(indexes, cat_faces_counter), wheels, cat_faces_counter
+            )
+
             next_keys = [
-                (tuple(no_action_indexes), rotation_amount-1),
-                (tuple(pull_indexes), rotation_amount-1),
-                (tuple(push_indexes), rotation_amount-1)
+                (tuple(no_action_indexes), rotation_amount - 1),
+                (tuple(pull_indexes), rotation_amount - 1),
+                (tuple(push_indexes), rotation_amount - 1),
             ]
-            
+
             if any(k not in dp for k in next_keys):
                 stack.append((indexes, rotation_amount))
                 for k in next_keys:
@@ -109,26 +119,32 @@ class Solution(InputAsLinesSolution):
                         stack.append(k)
                 continue
 
-            no_action_coins = self.GetCurrentCoins(self.GetCatFaces(no_action_indexes, cat_faces))
+            no_action_coins = self.GetCurrentCoins(
+                self.GetCatFaces(no_action_indexes, cat_faces)
+            )
             pull_coins = self.GetCurrentCoins(self.GetCatFaces(pull_indexes, cat_faces))
             push_coins = self.GetCurrentCoins(self.GetCatFaces(push_indexes, cat_faces))
 
-            no_action_continue = no_action_coins + dp[(tuple(no_action_indexes), rotation_amount-1)]
-            pull_continue = pull_coins + dp[(tuple(pull_indexes), rotation_amount-1)]
-            push_continue = push_coins + dp[(tuple(push_indexes), rotation_amount-1)]
-            
+            no_action_continue = (
+                no_action_coins + dp[(tuple(no_action_indexes), rotation_amount - 1)]
+            )
+            pull_continue = pull_coins + dp[(tuple(pull_indexes), rotation_amount - 1)]
+            push_continue = push_coins + dp[(tuple(push_indexes), rotation_amount - 1)]
+
             score = decider_fn(no_action_continue, pull_continue, push_continue)
-            
+
             dp[key] = score
 
-        return dp[(tuple([0]*len(cat_faces)), rotation_amounts)]
-        
+        return dp[(tuple([0] * len(cat_faces)), rotation_amounts)]
+
     def RightPull(self, indexes, wheels, cat_faces_counter):
-        return [(indexes[i] + wheels[i]) % cat_faces_counter[i] for i in range(len(indexes))]
+        return [
+            (indexes[i] + wheels[i]) % cat_faces_counter[i] for i in range(len(indexes))
+        ]
 
     def LeftPull(self, indexes, cat_faces_counter):
         return [(indexes[i] + 1) % cat_faces_counter[i] for i in range(len(indexes))]
-    
+
     def LeftPush(self, indexes, cat_faces_counter):
         return [(indexes[i] - 1) % cat_faces_counter[i] for i in range(len(indexes))]
 
@@ -138,7 +154,7 @@ class Solution(InputAsLinesSolution):
     def EvaluateNewMachine(self, input):
         max_score = self.PlayNewMachine(input, max)
         min_score = self.PlayNewMachine(input, min)
-        
+
         return f"{max_score} {min_score}"
 
     def pt1(self, input):

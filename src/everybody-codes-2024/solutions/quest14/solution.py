@@ -5,6 +5,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 14
@@ -17,7 +18,7 @@ class Solution(InputAsLinesSolution):
         "R": (1, 0, 0),
         "L": (-1, 0, 0),
         "F": (0, 0, 1),
-        "B": (0, 0, -1)
+        "B": (0, 0, -1),
     }
 
     def Parse(self, input):
@@ -35,10 +36,7 @@ class Solution(InputAsLinesSolution):
         for direction, segments in steps:
             delta = self.directions[direction]
 
-            position = tuple(
-                p + d * segments
-                for p, d in zip(position, delta)
-            )
+            position = tuple(p + d * segments for p, d in zip(position, delta))
 
             max_height = max(max_height, position[1])
 
@@ -51,18 +49,15 @@ class Solution(InputAsLinesSolution):
             delta = self.directions[direction]
 
             for _ in range(segments):
-                position = tuple(
-                    p + d
-                    for p, d in zip(position, delta)
-                )
+                position = tuple(p + d for p, d in zip(position, delta))
 
                 seen.add(position)
 
-        return position #this is only needed for part III
+        return position  # this is only needed for part III
 
     def GetUmbrelaTree(self, input):
         plans = self.Parse(input)
-        
+
         seen = set()
 
         for steps in plans:
@@ -70,7 +65,7 @@ class Solution(InputAsLinesSolution):
 
         return len(seen)
 
-    #bfs
+    # bfs
     def FindDistancetoTrunk(self, start, seen):
         queue = deque([(start, 0)])
         distances = {start: 0}
@@ -79,10 +74,7 @@ class Solution(InputAsLinesSolution):
             position, distance = queue.popleft()
 
             for delta in self.directions.values():
-                neighbor = tuple(
-                    p + d
-                    for p, d in zip(position, delta)
-                )
+                neighbor = tuple(p + d for p, d in zip(position, delta))
 
                 if neighbor in seen and neighbor not in distances:
                     distances[neighbor] = distance + 1
@@ -122,7 +114,7 @@ class Solution(InputAsLinesSolution):
     def pt1(self, input):
         self.debug(input)
 
-        steps = self.Parse(input)[0] #there is only one plan
+        steps = self.Parse(input)[0]  # there is only one plan
 
         return self.GetHeight(steps)
 

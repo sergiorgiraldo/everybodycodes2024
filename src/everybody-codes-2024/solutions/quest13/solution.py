@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 13
@@ -11,45 +12,64 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        grid = {(i,j):c for i,line in enumerate(input) for j,c in enumerate(line) if c not in "# "}
+        grid = {
+            (i, j): c
+            for i, line in enumerate(input)
+            for j, c in enumerate(line)
+            if c not in "# "
+        }
 
-        starts = [k for k,v in grid.items() if v=="S"]
+        starts = [k for k, v in grid.items() if v == "S"]
         end = next(k for k, v in grid.items() if v == "E")
 
-        grid = {k:int(v) if v.isnumeric() else 0 for k,v in grid.items()}        
+        grid = {k: int(v) if v.isnumeric() else 0 for k, v in grid.items()}
 
         return grid, starts, end
 
     def GetAdjacentPoints(self, point):
         i, j = point
 
-        return [(i - 1,j),(i,j - 1),(i,j + 1),(i + 1,j)]
+        return [(i - 1, j), (i, j - 1), (i, j + 1), (i + 1, j)]
 
     def GetPossiblePositions(self, grid, point):
-        return [candidate for candidate in self.GetAdjacentPoints(point) if candidate in grid]
+        return [
+            candidate
+            for candidate in self.GetAdjacentPoints(point)
+            if candidate in grid
+        ]
 
-    def Heuristic(self, a,b):
-        return min(abs(a - b),abs(10 - a + b),abs(10 - b + a)) #10 is the number of levels
+    def Heuristic(self, a, b):
+        return min(
+            abs(a - b), abs(10 - a + b), abs(10 - b + a)
+        )  # 10 is the number of levels
 
     def ScapeTheMaze(self, input):
         grid, starts, end = self.Parse(input)
 
-        costs = {point:1_000_000 for point in grid} #big enough
+        costs = {point: 1_000_000 for point in grid}  # big enough
         costs[end] = 0
 
         candidates = set(self.GetPossiblePositions(grid, end))
-        
+
         while candidates:
             new_candidates = set()
-            
+
             for point in candidates:
                 candidates = self.GetPossiblePositions(grid, point)
-                new_cost = min([costs[candidate] + self.Heuristic(grid[point],grid[candidate]) + 1 for candidate in candidates] or [1_000_000])
-                
+                new_cost = min(
+                    [
+                        costs[candidate]
+                        + self.Heuristic(grid[point], grid[candidate])
+                        + 1
+                        for candidate in candidates
+                    ]
+                    or [1_000_000]
+                )
+
                 if new_cost < costs[point]:
                     costs[point] = new_cost
                     new_candidates.update(candidates)
-            
+
             candidates = new_candidates
 
         return min(costs[start] for start in starts)

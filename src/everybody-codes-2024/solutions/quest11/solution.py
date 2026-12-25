@@ -5,6 +5,7 @@ from functools import cache
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 11
@@ -22,14 +23,14 @@ class Solution(InputAsLinesSolution):
 
     def CheckPopulations(self, input):
         conversion = self.Parse(input)
-        
+
         max_termites = float("-inf")
         min_termites = float("inf")
 
-        for state in conversion.keys():            
+        for state in conversion.keys():
             population = self.CountTermites(conversion, state, 20)
-            max_termites = max(max_termites, population) 
-            min_termites = min(min_termites, population) 
+            max_termites = max(max_termites, population)
+            min_termites = min(min_termites, population)
 
         return max_termites - min_termites
 
@@ -45,13 +46,12 @@ class Solution(InputAsLinesSolution):
                 return 1
 
             return sum(
-                count(next_termite, rounds - 1)
-                for next_termite in conversion[termite]
+                count(next_termite, rounds - 1) for next_termite in conversion[termite]
             )
 
         return count(initial, rounds)
 
-    #used this for part I and II, then for part III, there are too many iterations
+    # used this for part I and II, then for part III, there are too many iterations
     # def CountTermites(self, input, initial, rounds):
     #     conversion = self.Parse(input)
     #
@@ -59,7 +59,7 @@ class Solution(InputAsLinesSolution):
     #
     #     for _ in range (0,rounds):
     #         state = [termite for termites in state for termite in conversion[termites]]
-    #    
+    #
     #    return state
 
     def pt1(self, input):

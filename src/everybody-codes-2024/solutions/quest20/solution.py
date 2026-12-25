@@ -5,6 +5,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2024
     _quest = 20
@@ -35,9 +36,11 @@ class Solution(InputAsLinesSolution):
             "S": -1,
         }
 
-        states = {(start, direction): 1000 for direction in directions} #initial altitude from the puzzle
+        states = {
+            (start, direction): 1000 for direction in directions
+        }  # initial altitude from the puzzle
 
-        for _ in range(100): 
+        for _ in range(100):
             new_state = {}
 
             for (position, direction), altitude in states.items():
@@ -50,7 +53,9 @@ class Solution(InputAsLinesSolution):
                     new_altitude = altitude + delta[map[new_position]]
                     key = (new_position, candidate)
 
-                    new_state[key] = max(new_state.get(key, float("-inf")), new_altitude)
+                    new_state[key] = max(
+                        new_state.get(key, float("-inf")), new_altitude
+                    )
 
             states = new_state
 
@@ -73,7 +78,9 @@ class Solution(InputAsLinesSolution):
 
         checkpoints = "ABC"
 
-        states = {(start, direction, 0): 10000 for direction in directions} #initial altitude from the puzzle
+        states = {
+            (start, direction, 0): 10000 for direction in directions
+        }  # initial altitude from the puzzle
 
         time = 0
 
@@ -92,24 +99,21 @@ class Solution(InputAsLinesSolution):
 
                     new_checkpoint = checkpoint
 
-                    if (checkpoint < 3 and 
-                        map[new_position] == checkpoints[checkpoint]
-                    ):
+                    if checkpoint < 3 and map[new_position] == checkpoints[checkpoint]:
                         new_checkpoint += 1
 
-                    #only check altitude restriction after reaching all checkpoints
+                    # only check altitude restriction after reaching all checkpoints
                     if (
-                        new_position == start and 
-                        new_checkpoint == 3 and 
-                        new_altitude >= 10000
+                        new_position == start
+                        and new_checkpoint == 3
+                        and new_altitude >= 10000
                     ):
                         return time
 
                     key = (new_position, candidate, new_checkpoint)
 
                     new_state[key] = max(
-                        new_state.get(key, float("-inf")),
-                        new_altitude
+                        new_state.get(key, float("-inf")), new_altitude
                     )
                 else:
                     continue
@@ -118,7 +122,7 @@ class Solution(InputAsLinesSolution):
                 states = new_state
                 continue
 
-    #brute-force            
+    # brute-force
     def GoSouth_bf(self, input):
         map, start = self.Parse(input)
 
@@ -142,16 +146,9 @@ class Solution(InputAsLinesSolution):
             wrapped = complex(p.real, p.imag % height)
             return map.get(wrapped)
 
-        nodes = [
-            (p, d)
-            for p in map
-            for d in directions
-        ]
+        nodes = [(p, d) for p in map for d in directions]
 
-        index = {
-            state: i
-            for i, state in enumerate(nodes)
-        }
+        index = {state: i for i, state in enumerate(nodes)}
 
         n = len(nodes)
         edges = [[] for _ in range(n)]
@@ -167,11 +164,7 @@ class Solution(InputAsLinesSolution):
                 wrapped = complex(np.real, np.imag % height)
                 v = index[wrapped, nd]
 
-                edges[u].append((
-                    v,
-                    loss[char],
-                    int(nd.imag)
-                ))
+                edges[u].append((v, loss[char], int(nd.imag)))
 
         # Calculate potentials to eliminate negative edge costs.
         potential = [0] * n
@@ -208,10 +201,7 @@ class Solution(InputAsLinesSolution):
                     largest_cost = max(largest_cost, adjusted)
 
         # Topological order for zero-cost transitions.
-        queue = deque(
-            u for u in range(n)
-            if indegree[u] == 0
-        )
+        queue = deque(u for u in range(n) if indegree[u] == 0)
 
         order = []
 
@@ -226,18 +216,13 @@ class Solution(InputAsLinesSolution):
                     queue.append(v)
 
         if len(order) != n:
-            raise ValueError(
-                "Zero-cost cycle requires special handling"
-            )
+            raise ValueError("Zero-cost cycle requires special handling")
 
         # Initialize dynamic programming.
-        starters = [
-            index[start, d]
-            for d in directions
-        ]
+        starters = [index[start, d] for d in directions]
 
         base = max(potential[u] for u in starters)
-        absent = -10**18
+        absent = -(10**18)
 
         pending = {}
 
@@ -250,39 +235,24 @@ class Solution(InputAsLinesSolution):
         best = -1
         skipped = False
 
-        margin = (
-            max(potential)
-            - min(potential)
-            + 3 * largest_cost
-            + 5
-        )
+        margin = max(potential) - min(potential) + 3 * largest_cost + 5
 
         while pending:
 
             # Detect repeating DP states and skip cycles.
             if not skipped and t < altitude - margin:
 
-                window = [
-                    pending.get(i)
-                    for i in range(t, t + largest_cost + 1)
-                ]
+                window = [pending.get(i) for i in range(t, t + largest_cost + 1)]
 
-                top = max(
-                    (
-                        max(a)
-                        for a in window
-                        if a is not None
-                    ),
-                    default=absent
-                )
+                top = max((max(a) for a in window if a is not None), default=absent)
 
                 if top != absent:
                     signature = tuple(
-                        tuple(
-                            y - top if y != absent else absent
-                            for y in a
+                        (
+                            tuple(y - top if y != absent else absent for y in a)
+                            if a is not None
+                            else ()
                         )
-                        if a is not None else ()
                         for a in window
                     )
 
@@ -297,19 +267,22 @@ class Solution(InputAsLinesSolution):
                             and south_shift >= 0
                             and south_shift % height == 0
                         ):
-                            repeats = (
-                                altitude - margin - t
-                            ) // period
+                            repeats = (altitude - margin - t) // period
 
                             if repeats > 0:
                                 pending = {
-                                    k + repeats * period: [
-                                        y + repeats * south_shift
-                                        if y != absent else absent
+                                    k
+                                    + repeats
+                                    * period: [
+                                        (
+                                            y + repeats * south_shift
+                                            if y != absent
+                                            else absent
+                                        )
                                         for y in values
                                     ]
                                     for k, values in pending.items()
-            }
+                                }
 
                                 t += repeats * period
                                 skipped = True
@@ -341,10 +314,7 @@ class Solution(InputAsLinesSolution):
                     for v, dy in zero[u]:
                         yy = y + dy
 
-                        if (
-                            yy >= 0
-                            and t - base + potential[v] <= altitude
-                        ):
+                        if yy >= 0 and t - base + potential[v] <= altitude:
                             current[v] = max(current[v], yy)
 
                 # Process positive-cost transitions.
@@ -359,15 +329,10 @@ class Solution(InputAsLinesSolution):
                         yy = y + dy
                         nt = t + cost
 
-                        if (
-                            yy < 0
-                            or nt - base + potential[v] > altitude
-                        ):
+                        if yy < 0 or nt - base + potential[v] > altitude:
                             continue
 
-                        target = pending.setdefault(
-                            nt, [absent] * n
-                        )
+                        target = pending.setdefault(nt, [absent] * n)
 
                         target[v] = max(target[v], yy)
 
@@ -377,7 +342,7 @@ class Solution(InputAsLinesSolution):
 
     # if you check the input, the best route is highlighted, 2 steps to right (*)
     # then all the way down (O), this (O) repeats until I land
-    '''
+    """
     #...........................S**O..............................#
     #......+.......#.......-...-...O...-.#.#.#.#.........#.+...-..#
     ##.....................#.......O.............#.......#........#
@@ -390,10 +355,10 @@ class Solution(InputAsLinesSolution):
     ##.-...+...#.......-.......-...O...-...............-...+...-..#
     #..#...............#.....#.....O.#............................#
     #-...-...-...#...-.......#.....O.........-.......-...-........#
-    '''
+    """
     #
-    #for the test input, it is more convoluted, I avoid a minus and get a plus while reaching the right column
-    '''
+    # for the test input, it is more convoluted, I avoid a minus and get a plus while reaching the right column
+    """
     #......S...O..#  
     #-...+.*.-.O.+#
     #......**..O..#
@@ -402,7 +367,8 @@ class Solution(InputAsLinesSolution):
     #-...-...*.O.-#
     #........**O..#
     #..#...+...O..#    
-    '''
+    """
+
     def GoSouth(self, input, real_input=False):
         map, start = self.Parse(input)
         altitude = 384400
@@ -418,23 +384,19 @@ class Solution(InputAsLinesSolution):
         position = start
 
         if real_input:
-            initial_moves = [
-                1,   # Right
-                1,   # Right
-                1.   # Right
-            ]
+            initial_moves = [1, 1, 1.0]  # Right  # Right  # Right
         else:
             initial_moves = [
                 1j,  # Down
                 1j,  # Down
-                1,   # Right
+                1,  # Right
                 1j,  # Down
                 1j,  # Down
-                1,   # Right
+                1,  # Right
                 1j,  # Down
                 1j,  # Down
-                1,   # Right
-                1,   # Right
+                1,  # Right
+                1,  # Right
             ]
 
         for move in initial_moves:

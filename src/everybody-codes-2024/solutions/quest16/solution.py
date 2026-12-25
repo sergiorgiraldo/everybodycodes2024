@@ -46,6 +46,9 @@ class Solution(InputAsLinesSolution):
 
         return res
 
+    # each wheel has a fixed nb of faces and advances by a fixed nb after every rotation, the machine will repeat the outcome
+    # LCM gives a number of rotations after which every wheel returns to its initial position
+    # total_coins = (coins_per_cycle * cycles) + remainder
     def GetTotalCoins(self, input):
         wheels, cat_faces, cat_faces_counter = self.Parse(input)
 
